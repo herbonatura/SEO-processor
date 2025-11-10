@@ -2,15 +2,16 @@
 """
 Extract product descriptions from OpenCart database and convert to Markdown.
 
-This script:
-1. Connects to the OpenCart MySQL database
-2. Retrieves product descriptions from product_description table
-3. Converts HTML content to Markdown for easier editing
-4. Saves to scripts/data/products.md for manual review and optimization
+Extracts products by batch/limit and converts HTML content to Markdown for editing.
+
+Usage:
+    python scripts/extract_products.py          # Interactive mode (asks for limit)
+    python scripts/extract_products.py 50       # Extract 50 products
 """
 
 import os
 import sys
+import argparse
 from pathlib import Path
 from dotenv import load_dotenv
 import mysql.connector
@@ -186,43 +187,83 @@ def convert_to_markdown(product):
 
 def main():
     """Main execution function."""
-    print("SEO-processor: Product Extraction")
-    print("=" * 50)
+    parser = argparse.ArgumentParser(
+        description='Extract products by batch/limit from OpenCart database',
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  python scripts/extract_products.py          # Interactive (asks for limit)
+  python scripts/extract_products.py 50       # Extract 50 products
+        """
+    )
     
-    # Ask for limit
-    limit_input = input("How many products to extract? (press Enter for all): ").strip()
-    limit = int(limit_input) if limit_input else None
+    parser.add_argument(
+        'limit',
+        nargs='?',
+        type=int,
+        help='Maximum number of products to extract (default: interactive mode)'
+    )
     
-    print(f"\nExtracting products from database...")
-    products = extract_products(limit)
-    print(f"Found {len(products)} product(s)")
+    args = parser.parse_args()
     
-    print("Converting to Markdown and saving individual files...")
+    # Load environment variables
+    load_dotenv()
     
-    # Create output directory for products
-    output_dir = Path(__file__).parent / "data" / "products"
-    output_dir.mkdir(parents=True, exist_ok=True)
+    # Get limit from args or ask interactively
+    if args.limit is not None:
+        limit = args.limit
+    else:
+        print("SEO-processor: Product Extraction by Batch")
+        print("=" * 50)
+        limit_input = input("\nHow many products to extract? (press Enter for all): ").strip()
+        limit = int(limit_input) if limit_input else None
     
-    saved_files = []
-    for product in products:
-        # Generate filename from product name
-        filename_base = slugify(product['name'] or f"product-{product['product_id']}")
-        filename = f"{product['product_id']}-{filename_base}.md"
+    if limit is not None and limit <= 0:
+        print("❌ Limit must be greater than 0")
+        sys.exit(1)
+    
+    print(f"\n📥 Extracting products from database...")
+    
+    try:
+        products = extract_products(limit)
         
-        # Convert to markdown
-        markdown_content = convert_to_markdown(product)
+        if not products:
+            print("❌ No products found")
+            sys.exit(1)
         
-        # Save to file (overwrite if exists)
-        output_path = output_dir / filename
-        output_path.write_text(markdown_content, encoding='utf-8')
-        saved_files.append(filename)
-        print(f"  ✓ {filename}")
+        print(f"✅ Found {len(products)} product(s)\n")
+        print("Converting to Markdown and saving individual files...")
+        
+        # Create output directory for products
+        output_dir = Path(__file__).parent / "data" / "products"
+        output_dir.mkdir(parents=True, exist_ok=True)
+        
+        saved_files = []
+        for product in products:
+            # Generate filename from product name
+            filename_base = slugify(product['name'] or f"product-{product['product_id']}")
+            filename = f"{product['product_id']}-{filename_base}.md"
+            
+            # Convert to markdown
+            markdown_content = convert_to_markdown(product)
+            
+            # Save to file (overwrite if exists)
+            output_path = output_dir / filename
+            output_path.write_text(markdown_content, encoding='utf-8')
+            saved_files.append(filename)
+            print(f"  ✓ {filename}")
+        
+        print(f"\n✅ {len(saved_files)} product file(s) created in: {output_dir}")
+        print("\nNext steps:")
+        print("1. Open individual product files in the output directory with VS Code")
+        print("2. Use GitHub Copilot to optimize content for SEO")
+        print("3. Run scripts/update_products.py to apply changes")
     
-    print(f"\n✓ {len(saved_files)} product file(s) created in: {output_dir}")
-    print("\nNext steps:")
-    print("1. Open individual product files in scripts/data/products/ with VS Code")
-    print("2. Use GitHub Copilot to optimize content for SEO")
-    print("3. Run scripts/update_products.py to apply changes")
+    except Exception as e:
+        print(f"❌ Error during extraction: {e}")
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
