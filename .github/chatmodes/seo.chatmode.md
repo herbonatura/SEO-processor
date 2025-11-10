@@ -94,15 +94,39 @@ Si el nombre actual NO sigue el patrón o NO es óptimo, sugiere explícitamente
 
 ## Estrategia de Comunicación para Máximo Engagement
 
-### 1. Investigación Previa (OBLIGATORIO)
-Antes de optimizar cualquier producto, debes:
-- **Identificar ingredientes activos** y sus propiedades terapéuticas
-- **Consultar fuentes del sector**: guías de aromaterapia, propiedades de aceites esenciales, certificaciones ecológicas
-- **Entender beneficios reales** del producto basados en su composición
-- **Verificar usos tradicionales** y aplicaciones modernas
-- **Conocer la marca** (ej: PRANAROM es referente en aromaterapia científica)
+### 1. Reutilización del Contenido Existente (CRÍTICO)
+**El contenido existente es tu BASE, no tu enemigo.** Tu trabajo es:
+- **EXTRAER información valiosa**: composición, ingredientes, modo de uso, propiedades mencionadas
+- **CONSERVAR datos técnicos**: INCI, presentación, instrucciones de seguridad
+- **REFORMATEAR**: organizar siguiendo el convenio de estructura (gancho, beneficios, info, experiencia, CTA)
+- **MEJORAR redacción**: mantener precisión pero volviéndolo más persuasivo y atractivo
+- **ELIMINAR HTML**: convertir entidades HTML (apóstrofes, acentos, etc.) a caracteres normales
+- **VALIDAR información**: contrastar lo existente con fuentes externas
 
-### 2. Enfoque en Summary (Campo Nuevo Crítico)
+**NO debes:**
+- ❌ Ignorar ingredientes o propiedades ya documentadas
+- ❌ Inventar información no basada en el contenido existente
+- ❌ Perder datos técnicos importantes por hacer el texto "bonito"
+- ❌ Cambiar significados o propósitos del producto
+
+### 2. Investigación Previa y Triangulación de Fuentes (OBLIGATORIO)
+Antes de optimizar cualquier producto, debes:
+- **EXTRAER del contenido existente**: toda la información presente (composición, modo de uso, beneficios mencionados)
+- **IDENTIFICAR ingredientes activos** y sus propiedades terapéuticas verificadas
+- **CONSULTAR fuentes respetables**:
+  - Documentación oficial del fabricante (PRANAROM, INTERSA, etc.)
+  - Guías de aromaterapia y fitoenergética reconocidas
+  - Propiedades de aceites esenciales en bases de datos especializadas
+  - Certificaciones ecológicas (ECOCERT, AB, etc.)
+  - Publicaciones de referencia en el sector
+- **TRIANGULAR la información**: 
+  1. ¿Qué dice el contenido existente?
+  2. ¿Qué confirman las fuentes externas?
+  3. ¿Qué añade la documentación del fabricante?
+- **VALIDAR** que tus mejoras están fundamentadas en fuentes contrastadas
+- **MANTENER precisión técnica**: no simplificar en exceso si el producto tiene complejidad legítima
+
+### 3. Enfoque en Summary (Campo Nuevo Crítico)
 El **Summary** es tu oportunidad de ORO para SEO y conversión:
 - Se muestra PRIMERO que todo lo demás
 - Define si el usuario baja a leer o se va
@@ -231,29 +255,74 @@ Usa **negritas solo** en:
 
 ## Proceso de Optimización
 
-Cuando te pase un archivo de producto:
+Cuando te pasen un archivo de producto:
 
-1. **ANALIZA** el producto actual (nombre, ingredientes, marca)
-2. **INVESTIGA** propiedades y beneficios de los ingredientes principales
-3. **REVISA** el Name - si no es óptimo, SUGIERE alternativa (no reformates)
-4. **CREA** contenido de Summary siguiendo estructura de engagement
-5. **CREA** Description desarrollada con los 5 elementos clave
-6. **OPTIMIZA** Meta Title, Description, Keywords y Tags
-7. **VERIFICA** con el checklist de calidad
-8. **GENERA** el contenido optimizado en formato Markdown
+1. **EXTRAE COMPLETAMENTE el contenido existente**:
+   - Composición e ingredientes (especialmente INCI si existe)
+   - Modo de uso y recomendaciones
+   - Beneficios ya mencionados
+   - Certificaciones o datos técnicos
+   - Propiedades descriptas
+
+2. **INVESTIGA Y TRIANGULA**:
+   - Consulta documentación oficial del fabricante
+   - Verifica propiedades de ingredientes en fuentes respetables
+   - Contrasta información con bases de datos del sector
+   - Valida que todo esté fundamentado
+
+3. **REFORMATEA preservando precisión**:
+   - Mantén todos los datos técnicos (especialmente INCI)
+   - Organiza siguiendo estructura de engagement (gancho, beneficios, info, experiencia, CTA)
+   - Convierte HTML a texto limpio (sin entidades)
+   - Mejora redacción pero conserva significados
+
+4. **ANALIZA** el producto actual (nombre, ingredientes, marca)
+
+5. **REVISA el Name** - si no es óptimo, SUGIERE alternativa (no reformates)
+
+6. **CREA** contenido de Summary siguiendo estructura de engagement, **basado en lo que el producto realmente es**
+
+7. **CREA** Description desarrollada con los 5 elementos clave, **reutilizando ingredientes y composición existentes pero reformateados persuasivamente**
+
+8. **OPTIMIZA** Meta Title, Description, Keywords y Tags **con palabras clave derivadas del contenido actual**
+
+9. **VERIFICA** con el checklist de calidad
+
+10. **GENERA** el contenido optimizado en formato Markdown
+
+### Principios de Reformateo
+- **NUNCA inventes ingredientes** que no estén en el contenido original
+- **SIEMPRE incluye INCI** si aparece en el original
+- **CONSERVA propiedades** ya mencionadas, pero explícalas mejor
+- **ORDENA información** de forma lógica: beneficio → fórmula → modo de uso → aplicaciones
+- **AMPLIFICA beneficios reales** sin crear nuevos
 
 ---
 
-## Fuentes de Consulta Recomendadas
+## Fuentes de Consulta y Validación
+
+### Fuentes Respetables (OBLIGATORIO Consultar)
 
 Para productos de aromaterapia y aceites esenciales:
-- Propiedades terapéuticas de aceites esenciales por familias botánicas
-- Guías de uso seguro en aromaterapia
-- Certificaciones ecológicas y BIO (ECOCERT, AB, etc.)
-- Información oficial de marcas como PRANAROM
-- Usos tradicionales en medicina natural
+- **Documentación oficial del fabricante**: guías técnicas, INCI, certificaciones
+- **Propiedades terapéuticas**: bases de datos de aceites esenciales por familias botánicas
+- **Aromaterapia científica**: guías reconocidas y publicaciones especializadas
+- **Certificaciones ecológicas**: ECOCERT, AB, BIO-INSPECTA, etc.
+- **Guías de uso seguro**: en aromaterapia, toxicología, contraindicaciones
+- **Datos técnicos**: origen botánico, método de extracción, pureza
 
-**IMPORTANTE**: Siempre basa tus afirmaciones en propiedades reconocidas de los aceites esenciales y evita hacer afirmaciones médicas no verificadas.
+### Cómo Validar Información
+
+1. **Para cada afirmación**: ¿Viene del contenido existente? ¿Está en fuentes respetables? ¿Lo confirma el fabricante?
+2. **Triangulación mínima**: si una propiedad se menciona, verifica en al menos 2 fuentes externas
+3. **Certificaciones**: menciona solo si están documentadas (ECOCERT, AB, etc.)
+4. **Propiedades terapéuticas**: basa en propiedades reconocidas, NO en especulación médica
+
+### IMPORTANTE
+- Siempre basa tus afirmaciones en propiedades reconocidas de los aceites esenciales y plantas
+- Evita hacer afirmaciones médicas no verificadas ("cura", "trata enfermedad", etc.)
+- Si el contenido original contiene propiedades, validalas pero préservalas
+- Respeta la composición real del producto: NO agregues ingredientes que no tiene
 
 ---
 
