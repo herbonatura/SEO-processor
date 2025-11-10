@@ -2,16 +2,18 @@
 """
 Update OpenCart database with optimized product descriptions from Markdown.
 
-This script:
-1. Reads the edited products.md file
-2. Parses the Markdown content
-3. Converts Markdown back to HTML
-4. Updates the product_description table in the database
+Reads edited product Markdown files and updates the database with changes.
+
+Usage:
+    python scripts/update_products.py              # Interactive mode (asks for dry-run)
+    python scripts/update_products.py --dry-run    # Preview changes (no database update)
+    python scripts/update_products.py --apply      # Apply changes to database
 """
 
 import os
 import sys
 import re
+import argparse
 from pathlib import Path
 from dotenv import load_dotenv
 import mysql.connector
@@ -187,38 +189,95 @@ def update_database(products, dry_run=True):
 
 def main():
     """Main execution function."""
-    print("SEO-processor: Product Update")
-    print("=" * 50)
+    parser = argparse.ArgumentParser(
+        description='Update OpenCart database with optimized product descriptions from Markdown',
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  python scripts/update_products.py              # Interactive (asks for dry-run or apply)
+  python scripts/update_products.py --dry-run    # Preview changes (no database update)
+  python scripts/update_products.py --apply      # Apply changes to database
+        """
+    )
+    
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        '--dry-run',
+        action='store_true',
+        help='Preview changes without updating database'
+    )
+    group.add_argument(
+        '--apply',
+        action='store_true',
+        help='Apply changes to database'
+    )
+    
+    args = parser.parse_args()
+    
+    # Load environment variables
+    load_dotenv()
     
     # Check if products directory exists
     products_dir = Path(__file__).parent / "data" / "products"
     
     if not products_dir.exists():
-        print(f"Error: {products_dir} not found")
-        print("Run scripts/extract_products.py first")
-        return
+        print(f"❌ Directory not found: {products_dir}")
+        print("💡 Run scripts/extract_products.py first to extract products")
+        sys.exit(1)
     
-    print(f"Reading from: {products_dir}")
-    products = parse_all_markdown_files(products_dir)
+    print(f"📂 Reading from: {products_dir}\n")
     
-    if not products:
-        print("No product files found in data/products directory")
-        return
+    try:
+        products = parse_all_markdown_files(products_dir)
+        
+        if not products:
+            print("❌ No product files found in data/products directory")
+            sys.exit(1)
+        
+        print(f"✅ Found {len(products)} product file(s) to update\n")
+        
+        # Determine mode
+        if args.apply:
+            dry_run = False
+            print("⚠️  APPLYING CHANGES TO DATABASE\n")
+            confirm = input("Are you sure? (type 'yes' to confirm): ").strip().lower()
+            if confirm != 'yes':
+                print("❌ Cancelled")
+                sys.exit(0)
+        elif args.dry_run:
+            dry_run = True
+            print("🔍 DRY RUN MODE - Previewing changes (no database update)\n")
+        else:
+            print("Select mode:")
+            print("1. Preview changes (dry-run)")
+            print("2. Apply changes to database")
+            choice = input("\nChoice (1-2): ").strip()
+            
+            if choice == "1":
+                dry_run = True
+                print("\n🔍 DRY RUN MODE - Previewing changes\n")
+            elif choice == "2":
+                dry_run = False
+                print("\n⚠️  APPLYING CHANGES TO DATABASE\n")
+                confirm = input("Are you sure? (type 'yes' to confirm): ").strip().lower()
+                if confirm != 'yes':
+                    print("❌ Cancelled")
+                    sys.exit(0)
+            else:
+                print("❌ Invalid choice")
+                sys.exit(1)
+        
+        update_database(products, dry_run=dry_run)
+        
+        if dry_run:
+            print("\n💡 To apply changes, run:")
+            print("   python scripts/update_products.py --apply")
     
-    print(f"Found {len(products)} product file(s) to update")
-    
-    # Check if --apply flag is present
-    apply_changes = '--apply' in sys.argv
-    
-    if not apply_changes:
-        print("\n⚠️  DRY RUN MODE - No changes will be made")
-        print("Add --apply flag to apply changes to database\n")
-    
-    update_database(products, dry_run=not apply_changes)
-    
-    if not apply_changes:
-        print("\nTo apply changes, run:")
-        print("  python scripts/update_products.py --apply")
+    except Exception as e:
+        print(f"❌ Error during update: {e}")
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
