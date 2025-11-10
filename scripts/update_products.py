@@ -59,6 +59,7 @@ def parse_markdown_file(file_path):
         'product_id': int(product_id_match.group(1)),
         'language_id': int(language_id_match.group(1)),
         'name': extract_field(content, 'Name'),
+        'summary': extract_field(content, 'Summary'),
         'description': extract_field(content, 'Description'),
         'meta_title': extract_field(content, 'Meta Title'),
         'meta_description': extract_field(content, 'Meta Description'),
@@ -144,6 +145,7 @@ def update_database(products, dry_run=True):
             UPDATE product_description
             SET 
                 name = %s,
+                summary = %s,
                 description = %s,
                 meta_title = %s,
                 meta_description = %s,
@@ -154,6 +156,7 @@ def update_database(products, dry_run=True):
         
         values = (
             product['name'],
+            product['summary'],
             description_html,
             product['meta_title'],
             product['meta_description'],

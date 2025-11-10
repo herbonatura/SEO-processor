@@ -82,22 +82,27 @@ scripts/
 ---
 
 ## Name
-Nombre del Producto Aquí
+Nombre del Producto Aquí - FORMATO ESTÁNDAR: "Cantidad y tipo de producto - Ingrediente/Aroma - Formato - MARCA EN MAYÚSCULAS"
+Ejemplo: "30ml Mezcla Difusor Eucalipto Purificador - PRANAROM"
+
+## Summary
+Breve resumen (1-2 frases) visible para el usuario al inicio, muy relevante para SEO.
+Ejemplo: "Mezcla sinérgica de aceites esenciales ecológicos que purifica el aire naturalmente."
 
 ## Description
-Descripción del producto en Markdown (se convertirá a HTML)
+Descripción completa del producto en Markdown siguiendo estructura estándar y homogénea.
+Este es el campo clave que se desarrolla en la estrategia SEO con plantilla estructurada.
 
 ## Meta Title
-Título optimizado para SEO (50-60 caracteres)
+Título optimizado para SEO y navegador (50-60 caracteres). Vital para SERP de Google.
+Ejemplo: "Mezcla Difusor Eucalipto | Purifica Aire Naturalmente | PRANAROM"
 
 ## Meta Description
-Descripción optimizada para SEO (150-160 caracteres)
+Descripción meta (<meta name="description">, no visible pero óptima para Google.
+150-160 caracteres. Incluir beneficio principal y CTA.
 
 ## Meta Keywords
-palabra1, palabra2, palabra3
-
-## Tags
-etiqueta1, etiqueta2
+Palabras clave meta optimizadas para Google (8-12 términos relevantes).
 
 <!-- language_id: 2 -->
 ```
@@ -111,6 +116,74 @@ etiqueta1, etiqueta2
 - Sin abstracciones innecesarias
 - Enfocarse en hacer el trabajo eficientemente
 - Preferir nombres de variables claros sobre código "inteligente"
+
+### Campos de la Base de Datos (product_description)
+
+Cada producto en OpenCart 1.5.6 tiene estos campos SEO clave:
+
+#### 1. **Name** (Título del Producto)
+- **Ubicación BD**: Columna `name`
+- **Patrón obligatorio**: "Cantidad/Formato - Ingrediente/Aroma Clave - Tipo de Producto - MARCA EN MAYÚSCULAS"
+- **Ejemplos**:
+  - "30ml Mezcla Difusor Eucalipto Purificador - PRANAROM"
+  - "50ml Aceite Esencial Lavanda Pura Eco - PRANA BIO"
+  - "500ml Gel Ducha Aloe Vera Orgánico - HERBONATURA"
+- **Importancia**: Muy visible, primera impresión del cliente
+- **SEO**: Palabra clave principal debe estar presente
+
+#### 2. **Summary** (Resumen Breve SEO)
+- **Ubicación BD**: Columna `summary`
+- **Descripción**: Breve resumen (1-2 frases) visible al usuario ARRIBA del contenido principal
+- **Longitud**: 100-150 caracteres idealmente
+- **Función**: Información muy relevante para SEO porque se muestra primero
+- **Ejemplo**: "Mezcla sinérgica de aceites esenciales 100% puros que purifica el aire y favorece la respiración profunda."
+- **Importancia**: Alto impacto en CTR y decisión de compra
+
+#### 3. **Description** (Descripción Completa - Campo Clave)
+- **Ubicación BD**: Columna `description`
+- **Descripción**: Campo libre donde va el contenido desarrollado siguiendo plantilla estándar y homogénea
+- **Función**: Información detallada, beneficios, modo de uso, ingredientes
+- **Estructura recomendada**:
+  1. Beneficio principal (gancho emocional)
+  2. Características y composición
+  3. Beneficios terapéuticos/funcionales
+  4. Modo de uso/aplicación
+  5. Certificaciones y calidad
+  6. Llamada a la acción sutil
+- **Conversión**: Es donde se construye la narrativa persuasiva
+- **Formato**: Se guarda como HTML en BD, se edita como Markdown
+
+#### 4. **Meta Title** (`<title>` HTML)
+- **Ubicación BD**: Columna `meta_title`
+- **Ubicación web**: Pestaña del navegador + SERP de Google
+- **Longitud**: 50-60 caracteres (Google trunca a ~600px)
+- **Vital para**: SEO y CTR en resultados de búsqueda
+- **Estructura**: [Palabra Clave] | [Beneficio] | [Marca]
+- **Ejemplo**: "Mezcla Difusor Eucalipto | Purifica el Aire | PRANAROM"
+- **Importancia**: CRÍTICA para ranking Google
+
+#### 5. **Meta Description** (`<meta name="description">`)
+- **Ubicación BD**: Columna `meta_description`
+- **Ubicación web**: NO se muestra visualmente, pero Google la usa para snippet en SERP
+- **Longitud**: 150-160 caracteres (Google trunca a ~160 caracteres)
+- **Función**: Convencer al usuario a hacer clic desde el resultado de búsqueda
+- **Elementos**: Beneficio principal + Características clave + CTA
+- **Ejemplo**: "Purifica tu hogar con aceites esenciales 100% BIO de PRANAROM. Mezcla de Eucalipto, Ravintsara y Laurel. Fresco y terapéutico. ¡Compra ahora!"
+- **Importancia**: CRÍTICA para CTR desde búsqueda
+
+#### 6. **Meta Keywords** (Palabras clave meta)
+- **Ubicación BD**: Columna `meta_keyword`
+- **Ubicación web**: `<meta name="keywords">` (ya no usado por Google pero importante para búsqueda interna y otros buscadores)
+- **Cantidad**: 8-12 palabras clave relevantes
+- **Formato**: Separadas por comas
+- **Elementos a incluir**:
+  - Nombre del producto
+  - Ingredientes principales
+  - Beneficios clave
+  - Categoría del producto
+  - Marca
+  - Certificaciones (eco, bio, orgánico)
+- **Ejemplo**: "mezcla difusor eucalipto, aceites esenciales prana, purificador aire natural, aromaterapia ecológica, eucalipto ravintsara, aceites bio, difusor ambiente"
 
 ### Operaciones con Base de Datos
 - Conexiones y consultas MySQL directas
@@ -171,7 +244,7 @@ Ejemplos:
 ## Uso del Modo Chat SEO
 Usa el modo chat personalizado "SEO" al optimizar archivos de productos:
 1. Abre un archivo markdown de producto de `scripts/data/products/`
-2. Invoca el modo SEO en Copilot Chat: `#file:.github/chatmodes/seo.md`
+2. Invoca el modo SEO en Copilot Chat: `#file:seo.chatmode`
 3. El modo analizará y optimizará el contenido automáticamente con estrategias de engagement
 4. Revisa las sugerencias y aplícalas
 5. Ejecuta `update_products.py` para aplicar cambios a la base de datos

@@ -51,6 +51,7 @@ def extract_products(limit=None):
             pd.product_id,
             pd.language_id,
             pd.name,
+            pd.summary,
             pd.description,
             pd.meta_title,
             pd.meta_description,
@@ -114,21 +115,24 @@ def convert_to_markdown(product):
     markdown_content += f"**Product ID:** {product['product_id']}\n\n"
     markdown_content += "---\n\n"
     
-    # Product name
+    # Product name (título del producto)
     markdown_content += f"## Name\n{product['name'] or ''}\n\n"
     
-    # Description (convert HTML to Markdown)
+    # Product summary (breve resumen para SEO, visible al usuario)
+    markdown_content += f"## Summary\n{product['summary'] or ''}\n\n"
+    
+    # Description (campo clave libre, estructura estándar)
     description = product['description'] or ''
     description_md = md(description).strip()
     markdown_content += f"## Description\n{description_md}\n\n"
     
-    # Meta title
+    # Meta title (título de pestaña del navegador, <title>, vital para SEO)
     markdown_content += f"## Meta Title\n{product['meta_title'] or ''}\n\n"
     
-    # Meta description
+    # Meta description (<meta name="description">, óptimo para Google SERP)
     markdown_content += f"## Meta Description\n{product['meta_description'] or ''}\n\n"
     
-    # Meta keywords
+    # Meta keywords (keywords meta, óptimas para Google)
     markdown_content += f"## Meta Keywords\n{product['meta_keyword'] or ''}\n\n"
     
     # Tags
