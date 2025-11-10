@@ -71,6 +71,51 @@ def extract_products(limit=None):
     
     return products
 
+def extract_products_by_ids(product_ids):
+    """
+    Extract specific products by ID array from database.
+    
+    Args:
+        product_ids: List of product IDs to extract
+    
+    Returns:
+        List of product dictionaries
+    
+    Raises:
+        ValueError: If product_ids is empty or not a list
+    """
+    if not product_ids or not isinstance(product_ids, (list, tuple)):
+        raise ValueError("product_ids must be a non-empty list or tuple")
+    
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    
+    # Build placeholders for SQL IN clause
+    placeholders = ','.join(['%s'] * len(product_ids))
+    
+    query = f"""
+        SELECT 
+            pd.product_id,
+            pd.language_id,
+            pd.name,
+            pd.summary,
+            pd.description,
+            pd.meta_title,
+            pd.meta_description,
+            pd.meta_keyword
+        FROM product_description pd
+        WHERE pd.product_id IN ({placeholders})
+        ORDER BY pd.product_id
+    """
+    
+    cursor.execute(query, product_ids)
+    products = cursor.fetchall()
+    
+    cursor.close()
+    conn.close()
+    
+    return products
+
 def slugify(text):
     """
     Convert text to URL-friendly slug.

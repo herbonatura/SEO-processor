@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 # Add scripts directory to path
 sys.path.insert(0, str(Path(__file__).parent / 'scripts'))
 
-from extract_products import extract_products, convert_to_markdown, slugify, get_db_connection
+from extract_products import extract_products, extract_products_by_ids, convert_to_markdown, slugify, get_db_connection
 from update_products import parse_all_markdown_files, update_database
 
 def print_header(title):
@@ -29,10 +29,11 @@ def extract_menu():
     print("¿Cómo deseas extraer los productos?")
     print("1. Extraer por lotes (cantidad)")
     print("2. Extraer producto específico (por ID)")
-    print("3. Volver al menú principal")
+    print("3. Extraer múltiples productos (por array de IDs)")
+    print("4. Volver al menú principal")
     print()
     
-    choice = input("Elige una opción (1-3): ").strip()
+    choice = input("Elige una opción (1-4): ").strip()
     
     if choice == "1":
         try:
@@ -59,6 +60,9 @@ def extract_menu():
             print("❌ Por favor ingresa un número válido")
     
     elif choice == "3":
+        extract_products_by_ids_array()
+    
+    elif choice == "4":
         return
     
     else:
@@ -160,6 +164,87 @@ def extract_products_by_id(product_id):
         
         print(f"  ✓ {filename}")
         print(f"\n✅ Producto extraído en: {output_dir}")
+    
+    except Exception as e:
+        print(f"❌ Error durante la extracción: {e}")
+
+def extract_products_by_ids_array():
+    """Extract multiple products by ID array."""
+    try:
+        ids_input = input("\n¿Ingresa los IDs separados por comas (ej: 1,2,3,5): ").strip()
+        
+        if not ids_input:
+            print("❌ No ingresaste ningún ID")
+            return
+        
+        # Parse IDs from comma-separated string
+        try:
+            product_ids = [int(id_str.strip()) for id_str in ids_input.split(',')]
+            # Remove duplicates and sort
+            product_ids = sorted(set(product_ids))
+        except ValueError:
+            print("❌ Por favor ingresa solo números separados por comas")
+            return
+        
+        if not product_ids:
+            print("❌ No se ingresaron IDs válidos")
+            return
+        
+        print(f"\n📥 Extrayendo {len(product_ids)} producto(s): {product_ids}...")
+        
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        
+        # Build placeholders for SQL IN clause
+        placeholders = ','.join(['%s'] * len(product_ids))
+        
+        query = f"""
+            SELECT 
+                pd.product_id,
+                pd.language_id,
+                pd.name,
+                pd.summary,
+                pd.description,
+                pd.meta_title,
+                pd.meta_description,
+                pd.meta_keyword
+            FROM product_description pd
+            WHERE pd.product_id IN ({placeholders})
+            ORDER BY pd.product_id
+        """
+        
+        cursor.execute(query, product_ids)
+        products = cursor.fetchall()
+        
+        cursor.close()
+        conn.close()
+        
+        if not products:
+            print(f"❌ No se encontraron productos con los IDs: {product_ids}")
+            return
+        
+        # Create output directory
+        output_dir = Path(__file__).parent / "scripts" / "data" / "products"
+        output_dir.mkdir(parents=True, exist_ok=True)
+        
+        saved_count = 0
+        not_found_ids = set(product_ids) - {p['product_id'] for p in products}
+        
+        for product in products:
+            markdown_content = convert_to_markdown(product)
+            
+            filename_base = slugify(product['name'] or f"product-{product['product_id']}")
+            filename = f"{product['product_id']}-{filename_base}.md"
+            
+            output_path = output_dir / filename
+            output_path.write_text(markdown_content, encoding='utf-8')
+            saved_count += 1
+            print(f"  ✓ {filename}")
+        
+        print(f"\n✅ {saved_count} producto(s) extraído(s) en: {output_dir}")
+        
+        if not_found_ids:
+            print(f"⚠️  IDs no encontrados en la base de datos: {sorted(not_found_ids)}")
     
     except Exception as e:
         print(f"❌ Error durante la extracción: {e}")
