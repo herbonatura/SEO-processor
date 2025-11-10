@@ -71,45 +71,71 @@ def extract_products(limit=None):
     
     return products
 
-def convert_to_markdown(products):
+def slugify(text):
     """
-    Convert product data to Markdown format.
+    Convert text to URL-friendly slug.
     
     Args:
-        products: List of product dictionaries
+        text: Text to convert
+    
+    Returns:
+        Slugified text
+    """
+    import re
+    import unicodedata
+    
+    # Normalize unicode characters
+    text = unicodedata.normalize('NFKD', text)
+    text = text.encode('ascii', 'ignore').decode('ascii')
+    
+    # Convert to lowercase and replace spaces with hyphens
+    text = text.lower()
+    text = re.sub(r'[^a-z0-9]+', '-', text)
+    text = re.sub(r'-+', '-', text)
+    text = text.strip('-')
+    
+    # Limit length
+    return text[:100]
+
+def convert_to_markdown(product):
+    """
+    Convert single product data to Markdown format.
+    
+    Args:
+        product: Product dictionary
     
     Returns:
         Markdown formatted string
     """
-    markdown_content = "# OpenCart Products - SEO Optimization\n\n"
+    markdown_content = f"# {product['name'] or 'Unnamed Product'}\n\n"
     markdown_content += "> Edit the content below to optimize for SEO.\n"
     markdown_content += "> After editing, run update_products.py to apply changes.\n\n"
     markdown_content += "---\n\n"
+    markdown_content += f"**Product ID:** {product['product_id']}\n\n"
+    markdown_content += "---\n\n"
     
-    for product in products:
-        markdown_content += f"## Product ID: {product['product_id']} | Language: {product['language_id']}\n\n"
-        
-        # Product name
-        markdown_content += f"### Name\n{product['name'] or ''}\n\n"
-        
-        # Description (convert HTML to Markdown)
-        description = product['description'] or ''
-        description_md = md(description).strip()
-        markdown_content += f"### Description\n{description_md}\n\n"
-        
-        # Meta title
-        markdown_content += f"### Meta Title\n{product['meta_title'] or ''}\n\n"
-        
-        # Meta description
-        markdown_content += f"### Meta Description\n{product['meta_description'] or ''}\n\n"
-        
-        # Meta keywords
-        markdown_content += f"### Meta Keywords\n{product['meta_keyword'] or ''}\n\n"
-        
-        # Tags
-        markdown_content += f"### Tags\n{product['tag'] or ''}\n\n"
-        
-        markdown_content += "---\n\n"
+    # Product name
+    markdown_content += f"## Name\n{product['name'] or ''}\n\n"
+    
+    # Description (convert HTML to Markdown)
+    description = product['description'] or ''
+    description_md = md(description).strip()
+    markdown_content += f"## Description\n{description_md}\n\n"
+    
+    # Meta title
+    markdown_content += f"## Meta Title\n{product['meta_title'] or ''}\n\n"
+    
+    # Meta description
+    markdown_content += f"## Meta Description\n{product['meta_description'] or ''}\n\n"
+    
+    # Meta keywords
+    markdown_content += f"## Meta Keywords\n{product['meta_keyword'] or ''}\n\n"
+    
+    # Tags
+    markdown_content += f"## Tags\n{product['tag'] or ''}\n\n"
+    
+    # Hidden metadata for update script (using HTML comments)
+    markdown_content += f"<!-- language_id: {product['language_id']} -->\n"
     
     return markdown_content
 
@@ -126,16 +152,30 @@ def main():
     products = extract_products(limit)
     print(f"Found {len(products)} product(s)")
     
-    print("Converting to Markdown...")
-    markdown_content = convert_to_markdown(products)
+    print("Converting to Markdown and saving individual files...")
     
-    # Save to file
-    output_path = Path(__file__).parent / "data" / "products.md"
-    output_path.write_text(markdown_content, encoding='utf-8')
+    # Create output directory for products
+    output_dir = Path(__file__).parent / "data" / "products"
+    output_dir.mkdir(parents=True, exist_ok=True)
     
-    print(f"\n✓ Products extracted to: {output_path}")
+    saved_files = []
+    for product in products:
+        # Generate filename from product name
+        filename_base = slugify(product['name'] or f"product-{product['product_id']}")
+        filename = f"{product['product_id']}-{filename_base}.md"
+        
+        # Convert to markdown
+        markdown_content = convert_to_markdown(product)
+        
+        # Save to file (overwrite if exists)
+        output_path = output_dir / filename
+        output_path.write_text(markdown_content, encoding='utf-8')
+        saved_files.append(filename)
+        print(f"  ✓ {filename}")
+    
+    print(f"\n✓ {len(saved_files)} product file(s) created in: {output_dir}")
     print("\nNext steps:")
-    print("1. Open scripts/data/products.md in VS Code")
+    print("1. Open individual product files in scripts/data/products/ with VS Code")
     print("2. Use GitHub Copilot to optimize content for SEO")
     print("3. Run scripts/update_products.py to apply changes")
 

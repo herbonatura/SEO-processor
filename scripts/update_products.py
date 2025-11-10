@@ -36,42 +36,55 @@ def get_db_connection():
 
 def parse_markdown_file(file_path):
     """
-    Parse the Markdown file and extract product data.
+    Parse a single product Markdown file and extract product data.
     
     Args:
-        file_path: Path to the products.md file
+        file_path: Path to the product .md file
     
     Returns:
-        List of product dictionaries with updated content
+        Product dictionary with updated content
     """
     content = Path(file_path).read_text(encoding='utf-8')
+    
+    # Extract product ID from metadata
+    product_id_match = re.search(r'\*\*Product ID:\*\* (\d+)', content)
+    
+    # Extract language ID from HTML comment
+    language_id_match = re.search(r'<!-- language_id: (\d+) -->', content)
+    
+    if not product_id_match or not language_id_match:
+        return None
+    
+    product = {
+        'product_id': int(product_id_match.group(1)),
+        'language_id': int(language_id_match.group(1)),
+        'name': extract_field(content, 'Name'),
+        'description': extract_field(content, 'Description'),
+        'meta_title': extract_field(content, 'Meta Title'),
+        'meta_description': extract_field(content, 'Meta Description'),
+        'meta_keyword': extract_field(content, 'Meta Keywords'),
+        'tag': extract_field(content, 'Tags')
+    }
+    
+    return product
+
+def parse_all_markdown_files(data_dir):
+    """
+    Parse all product Markdown files in the data directory.
+    
+    Args:
+        data_dir: Path to the data directory
+    
+    Returns:
+        List of product dictionaries
+    """
     products = []
+    md_files = sorted(Path(data_dir).glob('*.md'))
     
-    # Split by product sections (## Product ID: ...)
-    product_sections = re.split(r'## Product ID: (\d+) \| Language: (\d+)', content)
-    
-    # Skip the header (first element)
-    for i in range(1, len(product_sections), 3):
-        if i + 2 >= len(product_sections):
-            break
-            
-        product_id = int(product_sections[i])
-        language_id = int(product_sections[i + 1])
-        product_content = product_sections[i + 2]
-        
-        # Extract each field
-        product = {
-            'product_id': product_id,
-            'language_id': language_id,
-            'name': extract_field(product_content, 'Name'),
-            'description': extract_field(product_content, 'Description'),
-            'meta_title': extract_field(product_content, 'Meta Title'),
-            'meta_description': extract_field(product_content, 'Meta Description'),
-            'meta_keyword': extract_field(product_content, 'Meta Keywords'),
-            'tag': extract_field(product_content, 'Tags')
-        }
-        
-        products.append(product)
+    for file_path in md_files:
+        product = parse_markdown_file(file_path)
+        if product:
+            products.append(product)
     
     return products
 
@@ -86,7 +99,7 @@ def extract_field(content, field_name):
     Returns:
         Field content as string
     """
-    pattern = rf'### {field_name}\n(.*?)(?=\n###|\n---|\Z)'
+    pattern = rf'## {field_name}\n(.*?)(?=\n##|\Z)'
     match = re.search(pattern, content, re.DOTALL)
     
     if match:
@@ -174,17 +187,22 @@ def main():
     print("SEO-processor: Product Update")
     print("=" * 50)
     
-    # Check if products.md exists
-    input_path = Path(__file__).parent / "data" / "products.md"
+    # Check if products directory exists
+    products_dir = Path(__file__).parent / "data" / "products"
     
-    if not input_path.exists():
-        print(f"Error: {input_path} not found")
+    if not products_dir.exists():
+        print(f"Error: {products_dir} not found")
         print("Run scripts/extract_products.py first")
         return
     
-    print(f"Reading from: {input_path}")
-    products = parse_markdown_file(input_path)
-    print(f"Found {len(products)} product(s) to update")
+    print(f"Reading from: {products_dir}")
+    products = parse_all_markdown_files(products_dir)
+    
+    if not products:
+        print("No product files found in data/products directory")
+        return
+    
+    print(f"Found {len(products)} product file(s) to update")
     
     # Check if --apply flag is present
     apply_changes = '--apply' in sys.argv

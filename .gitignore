@@ -1,8 +1,9 @@
 # Environment variables
 .env
 
-# Data files (extracted/updated products)
-scripts/data/*.md
+# Data files (extracted/updated products and categories)
+scripts/data/products/*.md
+scripts/data/categories/*.md
 scripts/data/*.json
 scripts/data/*.csv
 
