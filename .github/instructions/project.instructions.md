@@ -1,4 +1,14 @@
 ````instructions
+---
+applyTo: "**"
+description: "Instrucciones para el proyecto SEO-processor en GitHub Copilot"
+author: Carlos Medina
+version: 3.0
+tags: [""]
+tools: [""]
+globs: [""]
+---
+
 # SEO-processor - Instrucciones de GitHub Copilot
 
 ## Descripción del Proyecto
@@ -26,15 +36,43 @@ SEO-processor es una herramienta en Python diseñada para mejorar y optimizar el
 ## Workflow: Optimización SEO basada en Markdown
 
 ### 1. Fase de Extracción
+
+#### Opción A: Extraer por lotes
 ```bash
-python scripts/extract_products.py
+python main.py
+# Selecciona: 1 (Extracción) → 1 (Por lotes) → Ingresa cantidad
 ```
+
+#### Opción B: Extraer producto específico por ID
+```bash
+python main.py
+# Selecciona: 1 (Extracción) → 2 (Producto específico) → Ingresa ID
+```
+
+#### Opción C: Extraer múltiples productos por array de IDs ⭐ NUEVO
+```bash
+# Desde menú interactivo
+python main.py
+# Selecciona: 1 (Extracción) → 3 (Múltiples por array) → Ingresa: 1,2,3,5
+
+# O desde línea de comandos directamente
+python scripts/extract_by_ids.py 1,2,3,5
+python scripts/extract_by_ids.py --ids 1 2 3 5
+python scripts/extract_by_ids.py --json '[1, 2, 3, 5]'
+python scripts/extract_by_ids.py 1,2,3 --output /ruta/personalizada
+```
+
+**Características de la extracción por IDs:**
 - Conecta a la base de datos OpenCart
 - Extrae descripciones de productos de la tabla `product_description`
 - Convierte contenido HTML a Markdown para facilitar edición
 - Guarda archivos individuales por producto en `scripts/data/products/`
 - Los archivos se nombran: `{product_id}-{nombre-slugificado}.md`
 - Si un producto se extrae de nuevo, el archivo se **sobrescribe**
+- Elimina automáticamente IDs duplicados
+- Ordena IDs numéricamente
+- Reporta cuáles IDs no se encontraron en la BD
+- Soporta múltiples formatos de entrada
 
 ### 2. Fase de Optimización (Manual con Copilot)
 - Abrir archivos individuales de productos en `scripts/data/products/`
@@ -110,6 +148,71 @@ Palabras clave meta optimizadas para Google (8-12 términos relevantes).
 **Importante:** El comentario HTML `<!-- language_id: X -->` es necesario para el script de actualización. ¡No eliminarlo!
 
 ## Guías de Desarrollo
+
+### Extracción por Array de IDs (Nueva Funcionalidad)
+
+#### Resumen de cambios
+- **Nueva función en `scripts/extract_products.py`**: `extract_products_by_ids(product_ids)` - Extrae múltiples productos por ID desde la BD
+- **Nueva función en `main.py`**: `extract_products_by_ids_array()` - Interfaz interactiva para menú
+- **Nuevo script `scripts/extract_by_ids.py`** - Herramienta CLI independiente para extracción
+- **Nuevo archivo `examples_extract_by_ids.py`** - Ejemplos de uso programático
+
+#### Métodos de uso
+
+**1. Desde el menú interactivo:**
+```bash
+python main.py
+# Selecciona: 1 → 3 → Ingresa IDs (ej: 1,2,3,5)
+```
+
+**2. Desde línea de comandos (IDs por comas):**
+```bash
+python scripts/extract_by_ids.py 1,2,3,5
+```
+
+**3. Desde línea de comandos (IDs como argumentos):**
+```bash
+python scripts/extract_by_ids.py --ids 1 2 3 5
+```
+
+**4. Desde línea de comandos (IDs como JSON):**
+```bash
+python scripts/extract_by_ids.py --json '[1, 2, 3, 5]'
+```
+
+**5. Con directorio de salida personalizado:**
+```bash
+python scripts/extract_by_ids.py 1,2,3 --output /ruta/personalizada
+python scripts/extract_by_ids.py --ids 1 2 3 -o ./mis_productos
+```
+
+**6. Desde código Python:**
+```python
+from scripts.extract_products import extract_products_by_ids, convert_to_markdown
+
+product_ids = [1, 2, 3, 5]
+products = extract_products_by_ids(product_ids)
+
+for product in products:
+    markdown = convert_to_markdown(product)
+    print(f"ID: {product['product_id']}, Name: {product['name']}")
+```
+
+#### Características
+✅ Soporta múltiples formatos de entrada (CSV, args, JSON)  
+✅ Validación automática de entrada  
+✅ Deduplicación de IDs duplicados  
+✅ Ordenamiento numérico de IDs  
+✅ Reporta IDs no encontrados en la BD  
+✅ Genera archivos Markdown individuales  
+✅ Interfaz clara con mensajes de progreso  
+✅ Manejo robusto de errores  
+✅ Compatible con flujo existente  
+
+#### Flujo de trabajo típico
+1. Extraer: `python scripts/extract_by_ids.py 1,5,10,15`
+2. Editar en VS Code con Copilot
+3. Actualizar: `python main.py → 2 → 2`
 
 ### Estilo de Código
 - Mantenerlo simple y legible
