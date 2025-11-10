@@ -55,8 +55,7 @@ def extract_products(limit=None):
             pd.description,
             pd.meta_title,
             pd.meta_description,
-            pd.meta_keyword,
-            pd.tag
+            pd.meta_keyword
         FROM product_description pd
         ORDER BY pd.product_id
     """
@@ -134,9 +133,6 @@ def convert_to_markdown(product):
     
     # Meta keywords (keywords meta, óptimas para Google)
     markdown_content += f"## Meta Keywords\n{product['meta_keyword'] or ''}\n\n"
-    
-    # Tags
-    markdown_content += f"## Tags\n{product['tag'] or ''}\n\n"
     
     # Hidden metadata for update script (using HTML comments)
     markdown_content += f"<!-- language_id: {product['language_id']} -->\n"
