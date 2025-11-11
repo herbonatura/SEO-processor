@@ -16,10 +16,17 @@ from db_manager import get_db_connection
 
 
 def extract_field(content, field_name):
-    """Extract field content from Markdown section."""
-    pattern = rf'## {field_name}\n(.*?)(?=\n##|\Z)'
+    """
+    Extract field content from Markdown section.
+    Captures everything between ## field_name and the next ## section or end of file.
+    Handles nested ### subsections properly.
+    """
+    pattern = rf'## {field_name}\n(.*?)(?=\n##[^#]|\Z)'
     match = re.search(pattern, content, re.DOTALL)
-    return match.group(1).strip() if match else ''
+    if match:
+        field_content = match.group(1).strip()
+        return field_content
+    return ''
 
 
 def convert_markdown_to_html(text):
@@ -109,26 +116,50 @@ class UpdateManager:
             
             md_files = sorted(processed_dir.glob('*.md'))
             if md_files:
-                products_info = []
+                product_ids = []
                 for md_file in md_files:
                     try:
                         product_id = int(md_file.name.split('-')[0])
-                        products_info.append({
-                            'id': product_id,
-                            'name': md_file.name,
-                            'path': md_file
-                        })
+                        product_ids.append(product_id)
                     except (ValueError, IndexError):
                         pass
                 
-                if products_info:
+                if product_ids:
                     dumps.append({
                         'dump_name': dump_path.name,
                         'processed_dir': processed_dir,
-                        'products': products_info
+                        'product_ids': sorted(product_ids),
+                        'count': len(product_ids)
                     })
         
         return dumps
+    
+    def get_product_ids_from_dump(self, dump_dir):
+        """
+        Get list of product IDs available in a dump's processed/ folder.
+        
+        Args:
+            dump_dir: Path to dump directory
+        
+        Returns:
+            List of product IDs, or None if directory doesn't exist
+        """
+        processed_dir = Path(dump_dir) / 'processed'
+        
+        if not processed_dir.exists():
+            return None
+        
+        product_ids = []
+        md_files = sorted(processed_dir.glob('*.md'))
+        
+        for md_file in md_files:
+            try:
+                product_id = int(md_file.name.split('-')[0])
+                product_ids.append(product_id)
+            except (ValueError, IndexError):
+                pass
+        
+        return sorted(product_ids) if product_ids else []
     
     def update_database(self, products, dry_run=True):
         """
@@ -141,14 +172,15 @@ class UpdateManager:
         Returns:
             Number of products updated
         """
+        if not products:
+            print("❌ No hay productos para actualizar")
+            return 0
+        
         conn = get_db_connection()
         cursor = conn.cursor()
         
         updated_count = 0
         
-        for product in products:
-            description_html = convert_markdown_to_html(product['description'])
-            
         update_query = """
             UPDATE product_description
             SET 
@@ -160,25 +192,31 @@ class UpdateManager:
                 meta_keyword = %s
             WHERE product_id = %s AND language_id = %s
         """
-        values = (
-            product['name'],
-            product['summary'],
-            description_html,
-            product['meta_title'],
-            product['meta_description'],
-            product['meta_keyword'],
-            product['product_id'],
-            product['language_id']
-        )
+        
+        product_ids = [p['product_id'] for p in products]
         
         if dry_run:
-            print(f"\n[PREVIEW] Producto ID {product['product_id']} (Idioma {product['language_id']}):")
-            print(f"  Nombre: {product['name'][:50]}...")
-            print(f"  Meta Title: {product['meta_title'][:50]}...")
-        else:
-            cursor.execute(update_query, values)
-            updated_count += 1
-            print(f"✓ Actualizado Producto ID {product['product_id']} (Idioma {product['language_id']})")
+            print(f"\n📋 [PREVIEW] Productos a actualizar ({len(products)} total):")
+            print(f"   IDs: {', '.join(map(str, sorted(product_ids)))}")
+        
+        for product in products:
+            description_html = convert_markdown_to_html(product['description'])
+            
+            values = (
+                product['name'],
+                product['summary'],
+                description_html,
+                product['meta_title'],
+                product['meta_description'],
+                product['meta_keyword'],
+                product['product_id'],
+                product['language_id']
+            )
+            
+            if not dry_run:
+                cursor.execute(update_query, values)
+                updated_count += 1
+                print(f"✓ Actualizado Producto ID {product['product_id']}")
         
         if not dry_run:
             conn.commit()
@@ -191,12 +229,13 @@ class UpdateManager:
         
         return updated_count
     
-    def update_from_dump(self, dump_dir, dry_run=True):
+    def update_from_dump(self, dump_dir, product_ids=None, dry_run=True):
         """
         Update products from a specific dump's processed/ folder.
         
         Args:
             dump_dir: Path to dump directory
+            product_ids: List of specific product IDs to update. If None, updates all products in dump.
             dry_run: If True, only preview changes
         
         Returns:
@@ -208,14 +247,50 @@ class UpdateManager:
             print(f"❌ No existe la carpeta processed/ en {dump_dir}")
             return 0
         
-        products = self.parse_all_markdown_files(processed_dir)
+        # Get all available product IDs
+        available_ids = self.get_product_ids_from_dump(dump_dir)
         
-        if not products:
+        if not available_ids:
             print(f"❌ No se encontraron archivos .md en {processed_dir}")
             return 0
         
-        print(f"✅ Encontrados {len(products)} producto(s) para actualizar")
-        print(f"   Desde: {processed_dir}\n")
+        # Determine which products to process
+        if product_ids:
+            # Filter to only valid IDs that exist in the dump
+            invalid_ids = [pid for pid in product_ids if pid not in available_ids]
+            if invalid_ids:
+                print(f"⚠️  IDs no encontrados en el dump: {', '.join(map(str, invalid_ids))}")
+            
+            valid_product_ids = [pid for pid in product_ids if pid in available_ids]
+            if not valid_product_ids:
+                print(f"❌ Ninguno de los IDs especificados se encuentran en el dump")
+                return 0
+        else:
+            valid_product_ids = available_ids
+        
+        # Parse only the requested products
+        products = []
+        for product_id in sorted(valid_product_ids):
+            file_path = processed_dir / f"{product_id}-*.md"
+            matching_files = list(processed_dir.glob(f"{product_id}-*.md"))
+            
+            if matching_files:
+                product = self.parse_markdown_file(matching_files[0])
+                if product:
+                    products.append(product)
+        
+        if not products:
+            print(f"❌ No se pudieron procesar los productos del dump")
+            return 0
+        
+        dump_name = Path(dump_dir).name
+        print(f"📁 Dump: {dump_name}")
+        print(f"✅ Productos en dump: {len(available_ids)} (IDs: {', '.join(map(str, available_ids))})")
+        
+        if product_ids:
+            print(f"📌 Seleccionados para actualizar: {len(products)} (IDs: {', '.join(map(str, sorted(valid_product_ids)))})\n")
+        else:
+            print(f"📌 Actualizando todos los productos del dump\n")
         
         return self.update_database(products, dry_run)
     

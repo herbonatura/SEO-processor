@@ -158,12 +158,7 @@ def update_menu():
             print("\n📦 Dumps disponibles con archivos procesados:\n")
             for idx, dump in enumerate(dumps, 1):
                 print(f"{idx}. {dump['dump_name']}")
-                print(f"   Productos: {len(dump['products'])} - ", end="")
-                product_ids = [str(p['id']) for p in dump['products'][:3]]
-                ids_str = ", ".join(product_ids)
-                if len(dump['products']) > 3:
-                    ids_str += f", ... (+{len(dump['products']) - 3} más)"
-                print(ids_str)
+                print(f"   Productos: {dump['count']} - IDs: {', '.join(map(str, dump['product_ids']))}")
             
             try:
                 selection = input(f"\nSelecciona dump (1-{len(dumps)}): ").strip()
@@ -179,17 +174,53 @@ def update_menu():
             selected_dump = dumps[0]
             print(f"\n📦 Usando dump: {selected_dump['dump_name']}\n")
         
-        if dry_run:
-            print("🔍 MODO VISTA PREVIA - Sin modificar la base de datos\n")
+        # Seleccionar si actualizar todo o productos específicos
+        print(f"\n¿Qué deseas hacer?")
+        print(f"1. Actualizar TODOS los productos del dump ({selected_dump['count']} total)")
+        print(f"2. Actualizar productos específicos (seleccionar por ID)")
+        print(f"3. Cancelar")
+        
+        scope_choice = input("\nElige una opción (1-3): ").strip()
+        
+        selected_product_ids = None
+        
+        if scope_choice == "1":
+            selected_product_ids = None  # None means all products
+        elif scope_choice == "2":
+            print(f"\n📝 IDs disponibles en este dump: {', '.join(map(str, selected_dump['product_ids']))}")
+            print("   Ingresa los IDs separados por comas")
+            print("   Ejemplo: 58,62,64")
+            ids_input = input("\nIDs a actualizar: ").strip()
+            
+            if not ids_input:
+                print("❌ No se ingresó ningún ID")
+                return
+            
+            selected_product_ids = []
+            for id_str in ids_input.split(','):
+                id_str = id_str.strip()
+                if id_str and id_str.isdigit():
+                    selected_product_ids.append(int(id_str))
+            
+            if not selected_product_ids:
+                print("❌ No se encontraron IDs válidos")
+                return
         else:
-            print("⚠️  MODO APLICAR CAMBIOS - Se modificará la base de datos\n")
+            print("❌ Operación cancelada")
+            return
+        
+        if dry_run:
+            print("\n🔍 MODO VISTA PREVIA - Sin modificar la base de datos\n")
+        else:
+            print("\n⚠️  MODO APLICAR CAMBIOS - Se modificará la base de datos\n")
             confirm = input("¿Estás seguro? (escribe 'si' para confirmar): ").strip().lower()
             if confirm != 'si':
                 print("❌ Operación cancelada")
                 return
             print()
         
-        update_manager.update_from_dump(selected_dump['processed_dir'].parent, dry_run=dry_run)
+        dump_path = selected_dump['processed_dir'].parent
+        update_manager.update_from_dump(dump_path, product_ids=selected_product_ids, dry_run=dry_run)
     
     elif choice == "3":
         return
