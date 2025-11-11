@@ -10,13 +10,11 @@ data/import/
 # But track critical metadata for version history
 !data/products/dump-*/
 data/products/dump-*/*
-!data/products/dump-*/info.json
 !data/products/dump-*/original/.gitkeep
 !data/products/dump-*/processed/.gitkeep
 
 !data/categories/dump-*/
 data/categories/dump-*/*
-!data/categories/dump-*/info.json
 !data/categories/dump-*/original/.gitkeep
 !data/categories/dump-*/processed/.gitkeep
 

@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.py,**/*.md,data/**,main.py,scripts/**"
+applyTo: "**"
 description: "Instrucciones para el proyecto SEO-processor: herramienta modular Python para optimizar contenido SEO de productos OpenCart 1.5.6 en herbonatura.es mediante extracción a Markdown, optimización manual con Copilot, y actualización en BD"
 ---
 
