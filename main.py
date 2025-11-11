@@ -5,7 +5,6 @@ SEO-processor: OpenCart 1.5.6 content optimizer using AI.
 Main entry point for the application with interactive menu.
 """
 
-import os
 import sys
 from pathlib import Path
 from dotenv import load_dotenv
@@ -13,8 +12,8 @@ from dotenv import load_dotenv
 # Add scripts directory to path
 sys.path.insert(0, str(Path(__file__).parent / 'scripts'))
 
-from extract_products import extract_products, extract_products_by_ids, convert_to_markdown, slugify, get_db_connection
-from update_products import parse_all_markdown_files, update_database
+from query_manager import QueryManager
+from update_manager import UpdateManager
 
 def print_header(title):
     """Print a formatted header."""
@@ -30,10 +29,13 @@ def extract_menu():
     print("1. Extraer por lotes (cantidad)")
     print("2. Extraer producto específico (por ID)")
     print("3. Extraer múltiples productos (por array de IDs)")
-    print("4. Volver al menú principal")
+    print("4. Extraer desde fichero de IDs")
+    print("5. Volver al menú principal")
     print()
     
-    choice = input("Elige una opción (1-4): ").strip()
+    choice = input("Elige una opción (1-5): ").strip()
+    
+    query_manager = QueryManager()
     
     if choice == "1":
         try:
@@ -42,8 +44,7 @@ def extract_menu():
                 print("❌ La cantidad debe ser mayor a 0")
                 return
             
-            print(f"\n📥 Extrayendo {limit} producto(s)...")
-            extract_products_batch(limit)
+            query_manager.extract_batch(limit)
         except ValueError:
             print("❌ Por favor ingresa un número válido")
     
@@ -54,246 +55,68 @@ def extract_menu():
                 print("❌ El ID debe ser mayor a 0")
                 return
             
-            print(f"\n📥 Extrayendo producto ID {product_id}...")
-            extract_products_by_id(product_id)
+            query_manager.extract_by_id(product_id)
         except ValueError:
             print("❌ Por favor ingresa un número válido")
     
     elif choice == "3":
-        extract_products_by_ids_array()
-    
-    elif choice == "4":
-        return
-    
-    else:
-        print("❌ Opción no válida")
-
-def extract_products_batch(limit):
-    """Extract multiple products."""
-    try:
-        conn = get_db_connection()
-        cursor = conn.cursor(dictionary=True)
-        
-        query = """
-            SELECT 
-                pd.product_id,
-                pd.language_id,
-                pd.name,
-                pd.summary,
-                pd.description,
-                pd.meta_title,
-                pd.meta_description,
-                pd.meta_keyword
-            FROM product_description pd
-            ORDER BY pd.product_id
-            LIMIT %s
-        """
-        
-        cursor.execute(query, (limit,))
-        products = cursor.fetchall()
-        
-        cursor.close()
-        conn.close()
-        
-        if not products:
-            print("❌ No se encontraron productos")
-            return
-        
-        # Create output directory
-        output_dir = Path(__file__).parent / "scripts" / "data" / "products"
-        output_dir.mkdir(parents=True, exist_ok=True)
-        
-        saved_count = 0
-        for product in products:
-            markdown_content = convert_to_markdown(product)
-            
-            filename_base = slugify(product['name'] or f"product-{product['product_id']}")
-            filename = f"{product['product_id']}-{filename_base}.md"
-            
-            output_path = output_dir / filename
-            output_path.write_text(markdown_content, encoding='utf-8')
-            saved_count += 1
-            print(f"  ✓ {filename}")
-        
-        print(f"\n✅ {saved_count} producto(s) extraído(s) en: {output_dir}")
-    
-    except Exception as e:
-        print(f"❌ Error durante la extracción: {e}")
-
-def extract_products_by_id(product_id):
-    """Extract a single product by ID."""
-    try:
-        conn = get_db_connection()
-        cursor = conn.cursor(dictionary=True)
-        
-        query = """
-            SELECT 
-                pd.product_id,
-                pd.language_id,
-                pd.name,
-                pd.summary,
-                pd.description,
-                pd.meta_title,
-                pd.meta_description,
-                pd.meta_keyword
-            FROM product_description pd
-            WHERE pd.product_id = %s
-        """
-        
-        cursor.execute(query, (product_id,))
-        product = cursor.fetchone()
-        
-        cursor.close()
-        conn.close()
-        
-        if not product:
-            print(f"❌ No se encontró producto con ID {product_id}")
-            return
-        
-        # Create output directory
-        output_dir = Path(__file__).parent / "scripts" / "data" / "products"
-        output_dir.mkdir(parents=True, exist_ok=True)
-        
-        markdown_content = convert_to_markdown(product)
-        
-        filename_base = slugify(product['name'] or f"product-{product['product_id']}")
-        filename = f"{product['product_id']}-{filename_base}.md"
-        
-        output_path = output_dir / filename
-        output_path.write_text(markdown_content, encoding='utf-8')
-        
-        print(f"  ✓ {filename}")
-        print(f"\n✅ Producto extraído en: {output_dir}")
-    
-    except Exception as e:
-        print(f"❌ Error durante la extracción: {e}")
-
-def extract_products_by_ids_array():
-    """Extract multiple products by ID array."""
-    try:
-        ids_input = input("\n¿Ingresa los IDs separados por comas (ej: 1,2,3,5): ").strip()
+        print("\n📝 Ingresa los IDs de los productos separados por comas")
+        print("   Ejemplo: 1,2,5,10,15")
+        ids_input = input("\nIDs a extraer: ").strip()
         
         if not ids_input:
-            print("❌ No ingresaste ningún ID")
+            print("❌ No se ingresó ningún ID")
             return
         
-        # Parse IDs from comma-separated string
-        try:
-            product_ids = [int(id_str.strip()) for id_str in ids_input.split(',')]
-            # Remove duplicates and sort
-            product_ids = sorted(set(product_ids))
-        except ValueError:
-            print("❌ Por favor ingresa solo números separados por comas")
-            return
+        product_ids = []
+        for id_str in ids_input.split(','):
+            id_str = id_str.strip()
+            if id_str and id_str.isdigit():
+                product_ids.append(int(id_str))
+        
+        product_ids = sorted(set(product_ids))
         
         if not product_ids:
-            print("❌ No se ingresaron IDs válidos")
+            print("❌ No se encontraron IDs válidos")
             return
         
-        print(f"\n📥 Extrayendo {len(product_ids)} producto(s): {product_ids}...")
-        
-        conn = get_db_connection()
-        cursor = conn.cursor(dictionary=True)
-        
-        # Build placeholders for SQL IN clause
-        placeholders = ','.join(['%s'] * len(product_ids))
-        
-        query = f"""
-            SELECT 
-                pd.product_id,
-                pd.language_id,
-                pd.name,
-                pd.summary,
-                pd.description,
-                pd.meta_title,
-                pd.meta_description,
-                pd.meta_keyword
-            FROM product_description pd
-            WHERE pd.product_id IN ({placeholders})
-            ORDER BY pd.product_id
-        """
-        
-        cursor.execute(query, product_ids)
-        products = cursor.fetchall()
-        
-        cursor.close()
-        conn.close()
-        
-        if not products:
-            print(f"❌ No se encontraron productos con los IDs: {product_ids}")
-            return
-        
-        # Create output directory
-        output_dir = Path(__file__).parent / "scripts" / "data" / "products"
-        output_dir.mkdir(parents=True, exist_ok=True)
-        
-        saved_count = 0
-        not_found_ids = set(product_ids) - {p['product_id'] for p in products}
-        
-        for product in products:
-            markdown_content = convert_to_markdown(product)
-            
-            filename_base = slugify(product['name'] or f"product-{product['product_id']}")
-            filename = f"{product['product_id']}-{filename_base}.md"
-            
-            output_path = output_dir / filename
-            output_path.write_text(markdown_content, encoding='utf-8')
-            saved_count += 1
-            print(f"  ✓ {filename}")
-        
-        print(f"\n✅ {saved_count} producto(s) extraído(s) en: {output_dir}")
-        
-        if not_found_ids:
-            print(f"⚠️  IDs no encontrados en la base de datos: {sorted(not_found_ids)}")
-    
-    except Exception as e:
-        print(f"❌ Error durante la extracción: {e}")
-
-def update_menu():
-    """Update products menu."""
-    print_header("ACTUALIZACIÓN DE PRODUCTOS")
-    
-    print("¿Cómo deseas actualizar los productos?")
-    print("1. Actualizar todos los archivos en scripts/data/products/ (modo prueba)")
-    print("2. Actualizar todos los archivos en scripts/data/products/ (APLICAR cambios)")
-    print("3. Actualizar producto específico (modo prueba)")
-    print("4. Actualizar producto específico (APLICAR cambios)")
-    print("5. Volver al menú principal")
-    print()
-    
-    choice = input("Elige una opción (1-5): ").strip()
-    
-    if choice == "1":
-        print("\n🔍 Modo prueba: Previsualizar cambios (sin aplicar)")
-        update_products_batch(dry_run=True)
-    
-    elif choice == "2":
-        confirm = input("\n⚠️  ADVERTENCIA: Esto aplicará cambios a la base de datos. ¿Estás seguro? (s/n): ").strip().lower()
-        if confirm == "s":
-            print("\n✏️  APLICANDO cambios a la base de datos...")
-            update_products_batch(dry_run=False)
-        else:
-            print("❌ Operación cancelada")
-    
-    elif choice == "3":
-        try:
-            product_id = int(input("\n¿Cuál es el ID del producto? "))
-            print("\n🔍 Modo prueba: Previsualizar cambios (sin aplicar)")
-            update_products_by_id(product_id, dry_run=True)
-        except ValueError:
-            print("❌ Por favor ingresa un número válido")
+        query_manager.extract_by_ids(product_ids)
     
     elif choice == "4":
+        import_dir = Path(__file__).parent / "data" / "import"
+        
+        if not import_dir.exists():
+            print("❌ No existe la carpeta data/import/")
+            return
+        
+        txt_files = sorted(import_dir.glob("*.txt"))
+        
+        if not txt_files:
+            print("❌ No se encontraron archivos .txt en data/import/")
+            return
+        
+        print("\n📂 Archivos de importación disponibles:")
+        for i, file in enumerate(txt_files, 1):
+            try:
+                with open(file, 'r', encoding='utf-8') as f:
+                    content = f.read()
+                    id_count = len([id for id in content.split(',') if id.strip() and id.strip().isdigit()])
+                print(f"   {i}. {file.name} ({id_count} IDs)")
+            except:
+                print(f"   {i}. {file.name}")
+        
         try:
-            product_id = int(input("\n¿Cuál es el ID del producto? "))
-            confirm = input("\n⚠️  ADVERTENCIA: Esto aplicará cambios a la base de datos. ¿Estás seguro? (s/n): ").strip().lower()
-            if confirm == "s":
-                print("\n✏️  APLICANDO cambios a la base de datos...")
-                update_products_by_id(product_id, dry_run=False)
-            else:
-                print("❌ Operación cancelada")
+            choice = input(f"\nSelecciona archivo (1-{len(txt_files)}): ").strip()
+            idx = int(choice) - 1
+            if idx < 0 or idx >= len(txt_files):
+                print("❌ Selección inválida")
+                return
+            selected_file = txt_files[idx]
         except ValueError:
-            print("❌ Por favor ingresa un número válido")
+            print("❌ Debes ingresar un número válido")
+            return
+        
+        query_manager.extract_from_file(selected_file)
     
     elif choice == "5":
         return
@@ -301,88 +124,81 @@ def update_menu():
     else:
         print("❌ Opción no válida")
 
-def update_products_batch(dry_run=True):
-    """Update all products from Markdown files."""
-    try:
-        data_dir = Path(__file__).parent / "scripts" / "data" / "products"
+def update_menu():
+    """Update products menu."""
+    print_header("ACTUALIZACIÓN DE PRODUCTOS")
+    
+    print("¿Cómo deseas actualizar los productos?")
+    print("1. Actualizar desde dump (modo vista previa)")
+    print("2. Actualizar desde dump (APLICAR cambios)")
+    print("3. Volver al menú principal")
+    print()
+    
+    choice = input("Elige una opción (1-3): ").strip()
+    
+    update_manager = UpdateManager()
+    products_dir = Path(__file__).parent / "data" / "products"
+    
+    if choice in ["1", "2"]:
+        dry_run = (choice == "1")
         
-        if not data_dir.exists():
-            print(f"❌ Directorio no encontrado: {data_dir}")
+        if not products_dir.exists():
+            print(f"❌ Directorio no encontrado: {products_dir}")
             return
         
-        md_files = list(data_dir.glob('*.md'))
+        dumps = update_manager.get_dump_processed_dirs(products_dir)
         
-        if not md_files:
-            print(f"❌ No se encontraron archivos .md en: {data_dir}")
+        if not dumps:
+            print("❌ No se encontraron dumps con archivos procesados")
+            print("💡 Ejecuta primero alguna opción de extracción")
             return
         
-        print(f"📄 Se encontraron {len(md_files)} archivo(s)")
-        
-        products = parse_all_markdown_files(data_dir)
-        
-        if not products:
-            print("❌ No se pudieron parsear los productos")
-            return
-        
-        print(f"✅ Se parsearon {len(products)} producto(s)")
+        # Seleccionar dump
+        if len(dumps) > 1:
+            print("\n📦 Dumps disponibles con archivos procesados:\n")
+            for idx, dump in enumerate(dumps, 1):
+                print(f"{idx}. {dump['dump_name']}")
+                print(f"   Productos: {len(dump['products'])} - ", end="")
+                product_ids = [str(p['id']) for p in dump['products'][:3]]
+                ids_str = ", ".join(product_ids)
+                if len(dump['products']) > 3:
+                    ids_str += f", ... (+{len(dump['products']) - 3} más)"
+                print(ids_str)
+            
+            try:
+                selection = input(f"\nSelecciona dump (1-{len(dumps)}): ").strip()
+                dump_idx = int(selection) - 1
+                if dump_idx < 0 or dump_idx >= len(dumps):
+                    print("❌ Selección inválida")
+                    return
+                selected_dump = dumps[dump_idx]
+            except ValueError:
+                print("❌ Debes ingresar un número válido")
+                return
+        else:
+            selected_dump = dumps[0]
+            print(f"\n📦 Usando dump: {selected_dump['dump_name']}\n")
         
         if dry_run:
-            print("\n" + "=" * 60)
-            print("PREVISUALIZACIÓN DE CAMBIOS (Modo prueba)")
-            print("=" * 60)
-            for product in products:
-                print(f"\nProducto ID {product['product_id']}:")
-                print(f"  Name: {product['name'][:50]}...")
-                print(f"  Summary: {product['summary'][:50]}...")
-                print(f"  Meta Title: {product['meta_title'][:50]}...")
+            print("🔍 MODO VISTA PREVIA - Sin modificar la base de datos\n")
         else:
-            update_database(products, dry_run=False)
-            print("\n✅ Productos actualizados en la base de datos")
+            print("⚠️  MODO APLICAR CAMBIOS - Se modificará la base de datos\n")
+            confirm = input("¿Estás seguro? (escribe 'si' para confirmar): ").strip().lower()
+            if confirm != 'si':
+                print("❌ Operación cancelada")
+                return
+            print()
+        
+        update_manager.update_from_dump(selected_dump['processed_dir'].parent, dry_run=dry_run)
     
-    except Exception as e:
-        print(f"❌ Error durante la actualización: {e}")
-
-def update_products_by_id(product_id, dry_run=True):
-    """Update a specific product from Markdown file."""
-    try:
-        data_dir = Path(__file__).parent / "scripts" / "data" / "products"
-        
-        # Find file starting with product_id
-        md_files = list(data_dir.glob(f'{product_id}-*.md'))
-        
-        if not md_files:
-            print(f"❌ No se encontró archivo para producto ID {product_id}")
-            return
-        
-        product_file = md_files[0]
-        print(f"📄 Archivo encontrado: {product_file.name}")
-        
-        from update_products import parse_markdown_file
-        product = parse_markdown_file(product_file)
-        
-        if not product:
-            print("❌ No se pudo parsear el producto")
-            return
-        
-        if dry_run:
-            print("\n" + "=" * 60)
-            print("PREVISUALIZACIÓN DE CAMBIOS (Modo prueba)")
-            print("=" * 60)
-            print(f"\nProducto ID {product['product_id']}:")
-            print(f"  Name: {product['name']}")
-            print(f"  Summary: {product['summary'][:80]}...")
-            print(f"  Meta Title: {product['meta_title']}")
-            print(f"  Meta Description: {product['meta_description']}")
-        else:
-            update_database([product], dry_run=False)
-            print(f"\n✅ Producto ID {product_id} actualizado en la base de datos")
+    elif choice == "3":
+        return
     
-    except Exception as e:
-        print(f"❌ Error durante la actualización: {e}")
+    else:
+        print("❌ Opción no válida")
 
 def main():
     """Main application entry point."""
-    # Load environment variables
     load_dotenv()
     
     print_header("SEO-processor - Optimizador de contenido OpenCart 1.5.6")
