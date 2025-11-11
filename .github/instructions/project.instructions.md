@@ -1,355 +1,533 @@
-````instructions
 ---
-applyTo: "**"
-description: "Instrucciones para el proyecto SEO-processor en GitHub Copilot"
-author: Carlos Medina
-version: 3.0
-tags: [""]
-tools: [""]
-globs: [""]
+applyTo: "**/*.py,**/*.md,data/**,main.py,scripts/**"
+description: "Instrucciones para el proyecto SEO-processor: herramienta modular Python para optimizar contenido SEO de productos OpenCart 1.5.6 en herbonatura.es mediante extracción a Markdown, optimización manual con Copilot, y actualización en BD"
 ---
 
-# SEO-processor - Instrucciones de GitHub Copilot
+# SEO-processor - Instrucciones Completas de GitHub Copilot
 
-## Descripción del Proyecto
-SEO-processor es una herramienta en Python diseñada para mejorar y optimizar el contenido de la base de datos de OpenCart 1.5.6 de herbonatura.es usando IA.
+**Versión 5.0** | Última actualización: 11 de noviembre de 2025
 
-## Funcionalidad Principal
-1. Conectar a base de datos MySQL (esquema OpenCart 1.5.6)
-2. Recuperar descripciones de productos y contenido
-3. Optimizar contenido para SEO usando IA (GitHub Copilot)
-4. Actualizar base de datos con contenido mejorado
+## 📋 TABLA DE CONTENIDOS
+1. **Descripción General** - Qué es SEO-processor
+2. **Stack Tecnológico** - Tecnologías y dependencias
+3. **Arquitectura** - Estructura de directorios y managers
+4. **Flujo de Trabajo (3 Fases)** - Extracción, Optimización, Actualización
+5. **Base de Datos OpenCart** - Campos, convenciones y SQL
+6. **Patrones y Convenciones** - Código, commits, git
+7. **Puntos Clave** - Lo que siempre hacer y nunca hacer
 
-## Filosofía del Proyecto
-- **Simple y práctico**: Sin sobre-ingeniería ni arquitecturas complejas
-- **Enfocado en utilidad**: Operaciones directas con base de datos y mejoras con IA
-- **Directo**: Código simple y mantenible
-- **Revisión manual**: Supervisión humana de todos los cambios SEO antes de aplicarlos
+## 1. Descripción General del Proyecto
 
-## Stack Tecnológico
+**SEO-processor** es una herramienta Python modular diseñada para optimizar contenido de productos en OpenCart 1.5.6 (herbonatura.es) mediante un flujo de tres fases:
+1. **Extracción**: Obtiene productos de MySQL y los convierte a Markdown
+2. **Optimización**: Editor manual asistido por Copilot Chat
+3. **Actualización**: Parsea Markdown y actualiza la base de datos
+
+**Filosofía**: 
+- ✅ Simple y práctico (sin sobre-ingeniería)
+- ✅ Modular con managers separados por responsabilidad
+- ✅ Seguro (nunca edita original/, solo processed/)
+- ✅ Versionado (dumps timestamped preservan historial)
+- ✅ Revisión manual (supervisión humana de cambios)
+
+## 2. Stack Tecnológico
+
 - **Lenguaje**: Python 3.x
 - **Base de Datos**: MySQL (OpenCart 1.5.6) en herbonatura.es
 - **Integración IA**: GitHub Copilot para optimización de contenido
-- **Workflow**: Estrategia de branching GitFlow
-- **Commits**: Formato Conventional Commits
+- **Workflow**: GitFlow (branching strategy)
+- **Commits**: Conventional Commits format
+- **Dependencias principales**:
+  - `python-dotenv==1.0.0` - Variables de entorno
+  - `mysql-connector-python==8.0.33` - Conexión MySQL
+  - `markdown==3.4.1` - Conversión Markdown → HTML
 
-## Workflow: Optimización SEO basada en Markdown
+## 3. Arquitectura y Componentes
 
-### 1. Fase de Extracción
-
-#### Opción A: Extraer por lotes
-```bash
-python main.py
-# Selecciona: 1 (Extracción) → 1 (Por lotes) → Ingresa cantidad
-```
-
-#### Opción B: Extraer producto específico por ID
-```bash
-python main.py
-# Selecciona: 1 (Extracción) → 2 (Producto específico) → Ingresa ID
-```
-
-#### Opción C: Extraer múltiples productos por array de IDs ⭐ NUEVO
-```bash
-# Desde menú interactivo
-python main.py
-# Selecciona: 1 (Extracción) → 3 (Múltiples por array) → Ingresa: 1,2,3,5
-
-# O desde línea de comandos directamente
-python scripts/extract_by_ids.py 1,2,3,5
-python scripts/extract_by_ids.py --ids 1 2 3 5
-python scripts/extract_by_ids.py --json '[1, 2, 3, 5]'
-python scripts/extract_by_ids.py 1,2,3 --output /ruta/personalizada
-```
-
-**Características de la extracción por IDs:**
-- Conecta a la base de datos OpenCart
-- Extrae descripciones de productos de la tabla `product_description`
-- Convierte contenido HTML a Markdown para facilitar edición
-- Guarda archivos individuales por producto en `scripts/data/products/`
-- Los archivos se nombran: `{product_id}-{nombre-slugificado}.md`
-- Si un producto se extrae de nuevo, el archivo se **sobrescribe**
-- Elimina automáticamente IDs duplicados
-- Ordena IDs numéricamente
-- Reporta cuáles IDs no se encontraron en la BD
-- Soporta múltiples formatos de entrada
-
-### 2. Fase de Optimización (Manual con Copilot)
-- Abrir archivos individuales de productos en `scripts/data/products/`
-- Usar GitHub Copilot Chat con el modo SEO para optimizar contenido
-- Editar Name, Description, Meta Title, Meta Description, Keywords, Tags
-- **El Language ID está oculto** en comentario HTML al final del archivo (¡no eliminar!)
-
-### 3. Fase de Actualización
-```bash
-# Dry run (previsualizar cambios)
-python scripts/update_products.py
-
-# Aplicar cambios a la base de datos
-python scripts/update_products.py --apply
-```
-- Lee todos los archivos `.md` de `scripts/data/products/`
-- Convierte Markdown → HTML para las descripciones
-- Actualiza la tabla `product_description` en la base de datos
-
-## Estructura de Archivos
+### 3.1 Estructura de Directorios
 
 ```
-scripts/
+SEO-processor/
+├── main.py                          # Entry point único (menú interactivo)
+├── .env                             # Credenciales MySQL (no en git)
+├── .env.example                     # Plantilla de variables
+├── .gitignore                       # Ignora dumps y archivos temporales
+├── README.md                        # Documentación principal
+├── requirements.txt                 # Dependencias Python
+├── scripts/
+│   ├── __init__.py
+│   ├── query_manager.py            # Extrae productos de BD → Markdown
+│   ├── update_manager.py           # Parsea Markdown → Actualiza BD
+│   ├── file_manager.py             # Gestiona estructura de dumps
+│   ├── db_manager.py               # Conexión MySQL centralizada
+│   └── utils.py                    # Funciones compartidas
 ├── data/
-│   ├── products/          # Archivos markdown de productos (extraídos)
-│   │   ├── 50-nombre-producto.md
-│   │   └── ...
-│   └── categories/        # Futuro: archivos de categorías
-├── extract_products.py    # Extraer productos de BD → Markdown
-└── update_products.py     # Actualizar BD desde archivos Markdown
+│   ├── products/
+│   │   ├── dump-2025-11-10-1830/  # Dump versionado por timestamp
+│   │   │   ├── original/           # ✅ Backup inmutable (snapshot DB)
+│   │   │   │   ├── 1-producto.md
+│   │   │   │   └── ...
+│   │   │   ├── processed/          # ✅ Copia editable (SEO optimizada)
+│   │   │   │   ├── 1-producto.md
+│   │   │   │   └── ...
+│   │   │   └── info.json           # Metadata de operación
+│   │   ├── dump-2025-11-11-1540/
+│   │   └── .gitkeep
+│   ├── categories/                 # Futuro: categorías
+│   ├── import/                     # Archivos .txt con IDs para batch
+│   └── .gitkeep
+└── .github/
+    └── instructions/
+        └── project.instructions.md # Este archivo
 ```
 
-## Plantilla de Producto en Markdown
+### 3.2 Managers (Responsabilidad Única)
 
+#### **QueryManager** (`scripts/query_manager.py`)
+**Responsabilidad**: Extrae productos de BD y convierte a Markdown
+
+**Métodos principales**:
+- `extract_batch(limit)` - Extrae N primeros productos
+- `extract_by_id(product_id)` - Extrae 1 producto por ID
+- `extract_by_ids(product_ids)` - Extrae múltiples por array de IDs
+- `extract_from_file(file_path)` - Extrae desde fichero .txt en data/import/
+- `convert_to_markdown(product)` - Convierte dict producto → Markdown
+
+**Flujo**:
+1. Conecta a BD OpenCart (tabla `product_description`)
+2. Ejecuta SELECT para obtener productos
+3. Convierte cada producto a diccionario Python
+4. Genera Markdown formateado
+5. Crea dump timestamped: `dump-YYYY-MM-DD-HHMM/`
+6. Guarda original en `original/`
+7. Copia automáticamente a `processed/`
+8. Crea `info.json` con metadata
+
+**Salida Markdown**:
 ```markdown
-# Nombre del Producto
-
-> Edita el contenido a continuación para optimizarlo para SEO.
-> Después de editar, ejecuta update_products.py para aplicar los cambios.
-
----
-
-**Product ID:** 50
-
----
+# Product ID: 123
+# Language ID: 1
 
 ## Name
-Nombre del Producto Aquí - FORMATO ESTÁNDAR: "Cantidad y tipo de producto - Ingrediente/Aroma - Formato - MARCA EN MAYÚSCULAS"
-Ejemplo: "30ml Mezcla Difusor Eucalipto Purificador - PRANAROM"
+Nombre del Producto
 
 ## Summary
-Breve resumen (1-2 frases) visible para el usuario al inicio, muy relevante para SEO.
-Ejemplo: "Mezcla sinérgica de aceites esenciales ecológicos que purifica el aire naturalmente."
+Resumen breve
 
 ## Description
-Descripción completa del producto en Markdown siguiendo estructura estándar y homogénea.
-Este es el campo clave que se desarrolla en la estrategia SEO con plantilla estructurada.
+Descripción en HTML (se convierte a Markdown en edición)
 
 ## Meta Title
-Título optimizado para SEO y navegador (50-60 caracteres). Vital para SERP de Google.
-Ejemplo: "Mezcla Difusor Eucalipto | Purifica Aire Naturalmente | PRANAROM"
+Título para SEO
 
 ## Meta Description
-Descripción meta (<meta name="description">, no visible pero óptima para Google.
-150-160 caracteres. Incluir beneficio principal y CTA.
+Descripción meta
 
 ## Meta Keywords
-Palabras clave meta optimizadas para Google (8-12 términos relevantes).
+palabras, clave, seo
 
-<!-- language_id: 2 -->
+<!-- language_id: 1 -->
 ```
 
-**Importante:** El comentario HTML `<!-- language_id: X -->` es necesario para el script de actualización. ¡No eliminarlo!
+#### **UpdateManager** (`scripts/update_manager.py`)
+**Responsabilidad**: Parsea Markdown editado y actualiza BD
 
-## Guías de Desarrollo
+**Métodos principales**:
+- `parse_markdown_file(file_path)` - Parsea 1 .md → dict producto
+- `parse_all_markdown_files(data_dir)` - Parsea todos los .md de un directorio
+- `update_database(products, dry_run)` - Ejecuta UPDATE en BD
+- `update_from_dump(dump_dir, dry_run)` - Actualiza desde dump completo
+- `update_single_product(file_path, dry_run)` - Actualiza 1 producto
+- `get_dump_processed_dirs(products_dir)` - Lista dumps disponibles
 
-### Extracción por Array de IDs (Nueva Funcionalidad)
+**Flujo de actualización**:
+1. Lee archivos .md de `processed/`
+2. Extrae ID producto e ID idioma del comentario HTML
+3. Parsea cada sección (Name, Summary, Description, Meta*)
+4. Convierte Markdown → HTML (Description)
+5. Prepara UPDATE query parametrizado
+6. En dry_run: muestra vista previa
+7. En apply: ejecuta UPDATE y COMMIT en BD
+8. Reporta productos actualizados
 
-#### Resumen de cambios
-- **Nueva función en `scripts/extract_products.py`**: `extract_products_by_ids(product_ids)` - Extrae múltiples productos por ID desde la BD
-- **Nueva función en `main.py`**: `extract_products_by_ids_array()` - Interfaz interactiva para menú
-- **Nuevo script `scripts/extract_by_ids.py`** - Herramienta CLI independiente para extracción
-- **Nuevo archivo `examples_extract_by_ids.py`** - Ejemplos de uso programático
+**SQL generado**:
+```sql
+UPDATE product_description
+SET 
+    name = %s,
+    summary = %s,
+    description = %s,
+    meta_title = %s,
+    meta_description = %s,
+    meta_keyword = %s
+WHERE product_id = %s AND language_id = %s
+```
 
-#### Métodos de uso
+#### **FileManager** (`scripts/file_manager.py`)
+**Responsabilidad**: Organiza estructura de dumps y archivos
 
-**1. Desde el menú interactivo:**
-```bash
+**Métodos principales**:
+- `create_dump_structure(timestamp)` - Crea original/ + processed/ + info.json
+- `save_markdown_file(content, product_id, dump_dir)` - Guarda .md individual
+- `copy_original_to_processed(dump_dir)` - Copia de original/ a processed/
+- `save_metadata(dump_dir, metadata)` - Guarda info.json
+
+**Flujo**:
+1. Recibe lista de productos extraídos
+2. Genera timestamp para dump
+3. Crea directorio dump-YYYY-MM-DD-HHMM
+4. Crea subdirectorios original/ y processed/
+5. Guarda cada producto como {id}-{slug}.md
+6. Copia todos de original/ a processed/
+7. Genera info.json con metadata
+
+#### **DbManager** (`scripts/db_manager.py`)
+**Responsabilidad**: Conexión centralizada a MySQL
+
+**Función principal**:
+- `get_db_connection()` - Retorna conexión MySQL desde `.env`
+
+
+### 3.3 Utilidades Compartidas (`scripts/utils.py`)
+
+**Funciones**:
+- `extract_field(content, field_name)` - Extrae sección del Markdown
+- `convert_markdown_to_html(text)` - Markdown → HTML con markdown library
+- `generate_slug(text)` - Genera slug URL-friendly desde texto
+
+## 4. Flujo Operacional Completo (3 Fases)
+
+### Fase 1️⃣: Extracción (QueryManager → Markdown)
+
+**Menú interactivo**:
+```
 python main.py
-# Selecciona: 1 → 3 → Ingresa IDs (ej: 1,2,3,5)
+→ Selecciona: 1 (Extracción)
 ```
 
-**2. Desde línea de comandos (IDs por comas):**
-```bash
-python scripts/extract_by_ids.py 1,2,3,5
+**Opciones de extracción disponibles**:
+1. **Por lotes**: Extrae N primeros productos
+2. **Por ID individual**: Extrae 1 producto específico
+3. **Por array de IDs** ⭐: Extrae múltiples productos (ej: 1,2,3,5)
+4. **Desde fichero**: Lee lista de IDs desde `data/import/*.txt`
+
+**Flujo interno**:
+1. Conecta a BD OpenCart (`product_description`)
+2. Ejecuta SELECT para obtener datos
+3. Convierte contenido HTML → Markdown
+4. Crea dump timestamped: `data/products/dump-YYYY-MM-DD-HHMM/`
+5. Guarda archivos originales en `original/`
+6. Copia automáticamente a `processed/` (para edición)
+7. Crea `info.json` con metadata de operación
+
+**Salida de archivos**:
+```
+data/products/dump-2025-11-11-1545/
+├── original/           # Backup inmutable (referencia)
+│   ├── 1-product.md
+│   └── 2-product.md
+├── processed/          # Copia editable
+│   ├── 1-product.md   # ← EDITAR AQUÍ
+│   └── 2-product.md
+└── info.json          # Metadata: timestamp, operación, IDs, estado
 ```
 
-**3. Desde línea de comandos (IDs como argumentos):**
-```bash
-python scripts/extract_by_ids.py --ids 1 2 3 5
+### Fase 2️⃣: Optimización (Manual + Copilot Chat)
+
+**Workflow manualizado** (sin automatización):
+
+1. Abre archivo Markdown: `data/products/dump-YYYY-MM-DD-HHMM/processed/{id}-producto.md`
+2. En VS Code, invoca **Copilot Chat**
+3. Pide optimizaciones SEO para cada sección
+4. Usuario revisa y aplica cambios
+5. Guarda archivo (UTF-8)
+
+**Campos editables en Markdown**:
+- ✅ `## Name` - Título del producto (patrón: "Cantidad - Ingrediente - Tipo - MARCA")
+- ✅ `## Summary` - Resumen breve (1-2 frases, muy relevante para SEO)
+- ✅ `## Description` - Contenido completo (se convierte Markdown → HTML)
+- ✅ `## Meta Title` - Título para SERP Google (50-60 caracteres)
+- ✅ `## Meta Description` - Meta description (150-160 caracteres)
+- ✅ `## Meta Keywords` - Palabras clave (8-12 términos separados por comas)
+
+**⚠️ NO TOCAR**:
+- ❌ `<!-- language_id: X -->` (comentario al final - necesario para actualización)
+- ❌ Primera línea `# Product ID: 123`
+- ❌ Archivos en carpeta `original/` (solo para referencia)
+
+### Fase 3️⃣: Actualización (UpdateManager → Base de Datos)
+
+**Menú interactivo**:
+```
+python main.py
+→ Selecciona: 2 (Actualizar)
 ```
 
-**4. Desde línea de comandos (IDs como JSON):**
-```bash
-python scripts/extract_by_ids.py --json '[1, 2, 3, 5]'
+**Opciones de actualización**:
+1. **Dry Run (Vista previa)**: Muestra cambios sin aplicarlos
+2. **Apply (Aplicar)**: Ejecuta UPDATE en BD (requiere confirmación)
+
+**Flujo interno**:
+1. Lee archivos `.md` de `processed/`
+2. Parsea cada archivo extrayendo campos
+3. Extrae `product_id` e `language_id` del comentario HTML
+4. Convierte Markdown → HTML (campo Description)
+5. Prepara consultas UPDATE parametrizadas
+6. En **dry_run**: muestra vista previa de cambios
+7. En **apply**: ejecuta UPDATE + COMMIT en BD
+8. Reporta productos actualizados exitosamente
+
+**SQL ejecutado** (ejemplo):
+```sql
+UPDATE product_description
+SET 
+    name = %s,
+    summary = %s,
+    description = %s,
+    meta_title = %s,
+    meta_description = %s,
+    meta_keyword = %s
+WHERE product_id = %s AND language_id = %s
 ```
 
-**5. Con directorio de salida personalizado:**
-```bash
-python scripts/extract_by_ids.py 1,2,3 --output /ruta/personalizada
-python scripts/extract_by_ids.py --ids 1 2 3 -o ./mis_productos
+**Confirmación en modo Apply**:
+```
+⚠️ MODO APLICAR CAMBIOS - Se modificará la base de datos
+¿Estás seguro? (escribe 'si' para confirmar): si
+
+✓ Actualizado Producto ID 1 (Idioma 1)
+✓ Actualizado Producto ID 2 (Idioma 1)
+✅ 2 producto(s) actualizado(s) correctamente
 ```
 
-**6. Desde código Python:**
-```python
-from scripts.extract_products import extract_products_by_ids, convert_to_markdown
+## 5. Base de Datos OpenCart 1.5.6
 
-product_ids = [1, 2, 3, 5]
-products = extract_products_by_ids(product_ids)
+### 5.1 Tabla `product_description` - Campos SEO
 
-for product in products:
-    markdown = convert_to_markdown(product)
-    print(f"ID: {product['product_id']}, Name: {product['name']}")
-```
+| Campo | Tipo | Descripción | Longitud |
+|-------|------|-------------|----------|
+| `product_id` | INT | ID único producto | - |
+| `language_id` | INT | ID idioma (1=es, 2=en) | - |
+| `name` | VARCHAR | Título del producto | 255 |
+| `summary` | TEXT | Resumen breve visible | - |
+| `description` | LONGTEXT | Descripción completa (HTML) | - |
+| `meta_title` | VARCHAR | Título para SERP Google | 255 |
+| `meta_description` | VARCHAR | Description meta para SERP | 255 |
+| `meta_keyword` | VARCHAR | Palabras clave SEO | 255 |
 
-#### Características
-✅ Soporta múltiples formatos de entrada (CSV, args, JSON)  
-✅ Validación automática de entrada  
-✅ Deduplicación de IDs duplicados  
-✅ Ordenamiento numérico de IDs  
-✅ Reporta IDs no encontrados en la BD  
-✅ Genera archivos Markdown individuales  
-✅ Interfaz clara con mensajes de progreso  
-✅ Manejo robusto de errores  
-✅ Compatible con flujo existente  
+### 5.2 Campos Detallados
 
-#### Flujo de trabajo típico
-1. Extraer: `python scripts/extract_by_ids.py 1,5,10,15`
-2. Editar en VS Code con Copilot
-3. Actualizar: `python main.py → 2 → 2`
-
-### Estilo de Código
-- Mantenerlo simple y legible
-- Sin abstracciones innecesarias
-- Enfocarse en hacer el trabajo eficientemente
-- Preferir nombres de variables claros sobre código "inteligente"
-
-### Campos de la Base de Datos (product_description)
-
-Cada producto en OpenCart 1.5.6 tiene estos campos SEO clave:
-
-#### 1. **Name** (Título del Producto)
-- **Ubicación BD**: Columna `name`
-- **Patrón obligatorio**: "Cantidad/Formato - Ingrediente/Aroma Clave - Tipo de Producto - MARCA EN MAYÚSCULAS"
+#### 1. **Name** - Título del Producto
+- **Patrón obligatorio**: "Cantidad/Formato - Ingrediente - Tipo - MARCA"
 - **Ejemplos**:
   - "30ml Mezcla Difusor Eucalipto Purificador - PRANAROM"
-  - "50ml Aceite Esencial Lavanda Pura Eco - PRANA BIO"
   - "500ml Gel Ducha Aloe Vera Orgánico - HERBONATURA"
-- **Importancia**: Muy visible, primera impresión del cliente
-- **SEO**: Palabra clave principal debe estar presente
+  - "60 Cápsulas Ashwagandha KSM-66 Estrés - NATUREMOST"
+- **Importancia**: Muy visible, primera impresión cliente + SEO
 
-#### 2. **Summary** (Resumen Breve SEO)
-- **Ubicación BD**: Columna `summary`
-- **Descripción**: Breve resumen (1-2 frases) visible al usuario ARRIBA del contenido principal
-- **Longitud**: 100-150 caracteres idealmente
-- **Función**: Información muy relevante para SEO porque se muestra primero
-- **Ejemplo**: "Mezcla sinérgica de aceites esenciales 100% puros que purifica el aire y favorece la respiración profunda."
+#### 2. **Summary** - Resumen Breve SEO
+- **Longitud**: 100-150 caracteres
+- **Propósito**: Breve resumen visible arriba del contenido
+- **Ejemplo**: "Mezcla sinérgica de aceites esenciales 100% puros que purifica el aire"
 - **Importancia**: Alto impacto en CTR y decisión de compra
 
-#### 3. **Description** (Descripción Completa - Campo Clave)
-- **Ubicación BD**: Columna `description`
-- **Descripción**: Campo libre donde va el contenido desarrollado siguiendo plantilla estándar y homogénea
-- **Función**: Información detallada, beneficios, modo de uso, ingredientes
+#### 3. **Description** - Descripción Completa (Campo Clave)
+- **Propósito**: Información detallada, beneficios, modo de uso
 - **Estructura recomendada**:
   1. Beneficio principal (gancho emocional)
   2. Características y composición
   3. Beneficios terapéuticos/funcionales
   4. Modo de uso/aplicación
   5. Certificaciones y calidad
-  6. Llamada a la acción sutil
-- **Conversión**: Es donde se construye la narrativa persuasiva
+  6. CTA sutil
 - **Formato**: Se guarda como HTML en BD, se edita como Markdown
 
-#### 4. **Meta Title** (`<title>` HTML)
-- **Ubicación BD**: Columna `meta_title`
-- **Ubicación web**: Pestaña del navegador + SERP de Google
-- **Longitud**: 50-60 caracteres (Google trunca a ~600px)
-- **Vital para**: SEO y CTR en resultados de búsqueda
+#### 4. **Meta Title** - Título para SERP
+- **Longitud**: 50-60 caracteres máximo
 - **Estructura**: [Palabra Clave] | [Beneficio] | [Marca]
 - **Ejemplo**: "Mezcla Difusor Eucalipto | Purifica el Aire | PRANAROM"
-- **Importancia**: CRÍTICA para ranking Google
+- **Importancia**: VITAL para CTR y ranking Google
 
-#### 5. **Meta Description** (`<meta name="description">`)
-- **Ubicación BD**: Columna `meta_description`
-- **Ubicación web**: NO se muestra visualmente, pero Google la usa para snippet en SERP
-- **Longitud**: 150-160 caracteres (Google trunca a ~160 caracteres)
-- **Función**: Convencer al usuario a hacer clic desde el resultado de búsqueda
-- **Elementos**: Beneficio principal + Características clave + CTA
-- **Ejemplo**: "Purifica tu hogar con aceites esenciales 100% BIO de PRANAROM. Mezcla de Eucalipto, Ravintsara y Laurel. Fresco y terapéutico. ¡Compra ahora!"
-- **Importancia**: CRÍTICA para CTR desde búsqueda
+#### 5. **Meta Description** - Description Meta para SERP
+- **Longitud**: 150-160 caracteres máximo
+- **Estructura**: [Beneficio] + [Características] + [CTA]
+- **Ejemplo**: "Purifica tu hogar con aceites esenciales 100% BIO. Mezcla Eucalipto, Ravintsara y Laurel. ¡Compra ahora!"
+- **Importancia**: VITAL para CTR desde búsqueda
 
-#### 6. **Meta Keywords** (Palabras clave meta)
-- **Ubicación BD**: Columna `meta_keyword`
-- **Ubicación web**: `<meta name="keywords">` (ya no usado por Google pero importante para búsqueda interna y otros buscadores)
-- **Cantidad**: 8-12 palabras clave relevantes
-- **Formato**: Separadas por comas
-- **Elementos a incluir**:
-  - Nombre del producto
-  - Ingredientes principales
-  - Beneficios clave
-  - Categoría del producto
-  - Marca
-  - Certificaciones (eco, bio, orgánico)
-- **Ejemplo**: "mezcla difusor eucalipto, aceites esenciales prana, purificador aire natural, aromaterapia ecológica, eucalipto ravintsara, aceites bio, difusor ambiente"
+#### 6. **Meta Keywords** - Palabras Clave Meta
+- **Cantidad**: 8-12 términos separados por comas
+- **Elementos a incluir**: Nombre, ingredientes, beneficios, marca, certificaciones
+- **Ejemplo**: "mezcla difusor eucalipto, aceites esenciales bio, purificador aire, aromaterapia, pranarom"
+- **Importancia**: Baja para Google (ignoradas) pero útil para búsqueda interna
 
-### Operaciones con Base de Datos
-- Conexiones y consultas MySQL directas
-- Enfoque en tablas OpenCart (descripciones de productos, meta, categorías)
-- Siempre usar consultas parametrizadas para prevenir SQL injection
-- Manejar conexiones de base de datos apropiadamente (abrir/cerrar)
+### 5.3 Configuración de Base de Datos
+- **Host**: herbonatura.es
+- **Database**: opencart_6
+- **User**: herbo2017
+- **Tabla principal**: `product_description` (sin prefijo)
+- **Otras tablas relevantes**: `product`, `category_description`, `url_alias`, `product_to_category`
 
-### Guías de Optimización SEO
-Al optimizar contenido de productos:
-1. **Nombre del Producto**: Claro, descriptivo, incluye palabra clave principal
-2. **Descripción**: Lenguaje natural, legible, incluye palabras clave orgánicamente
-3. **Meta Title**: 50-60 caracteres, atractivo, incluye palabra clave principal
-4. **Meta Description**: 150-160 caracteres, llamada a la acción, incluye palabras clave
-5. **Meta Keywords**: 5-10 palabras clave relevantes, separadas por comas
-6. **Tags**: Categorías de producto, marcas, características clave
+### 5.4 Operaciones con Base de Datos
+- Usar **consultas parametrizadas** (previene SQL injection)
+- Manejar **conexiones apropiadamente** (abrir/cerrar)
+- Siempre **usar try/except** para errores MySQL
+- Usar variables de entorno para credenciales (`.env`)
 
-### Conventional Commits
-Siempre usar formato Conventional Commits:
-- `feat`: Nuevas características
-- `fix`: Corrección de errores
-- `refactor`: Refactorización de código
-- `docs`: Cambios en documentación
-- `chore`: Dependencias, configuración, etc.
+### 5.5 Estructura de Dumps (Versionado)
 
-Ejemplos:
-- `feat: add database connection module`
-- `feat: implement product description optimizer`
-- `fix: resolve MySQL connection timeout`
-- `refactor: simplify SEO content processor`
+Cada extracción crea dump timestamped en `data/products/dump-YYYY-MM-DD-HHMM/`:
+```
+dump-2025-11-11-1545/
+├── original/              # Backup inmutable (snapshot DB)
+├── processed/             # Copia editable (para optimizar)
+└── info.json              # Metadata de operación
+```
 
-### GitFlow
-- `main`: Código listo para producción
+**Estructura info.json**:
+```json
+{
+  "timestamp": "2025-11-11T15:45:30.123456",
+  "operation": "extract_by_ids",
+  "product_ids": [1, 2, 3, 5],
+  "file_count": 4,
+  "status": "success",
+  "dump_directory": "data/products/dump-2025-11-11-1545"
+}
+```
+
+**Ventajas del versionado**:
+- ✅ Historial preservado de cada extracción
+- ✅ Múltiples dumps = múltiples versiones
+- ✅ Seguridad: `original/` nunca se modifica
+- ✅ Audit trail: comparar `original/` vs `processed/` = cambios exactos
+
+## 6. Dependencias y Configuración
+
+### 6.1 Requirements.txt
+
+```
+python-dotenv==1.0.0       # Variables de entorno
+mysql-connector-python==8.0.33  # Conexión MySQL
+markdown==3.4.1            # Conversión Markdown → HTML
+```
+## 7. Patrones y Convenciones de Código
+
+### 7.1 Nombres de Variables y Funciones
+- Nombres en **inglés** para clases y métodos
+- **snake_case** para funciones y variables
+- **PascalCase** para clases
+- **UPPER_CASE** para constantes
+
+### 7.2 Funciones Compartidas Útiles
+- `extract_field(content, field_name)` - Extrae sección del Markdown usando regex
+- `convert_markdown_to_html(text)` - Convierte Markdown a HTML con markdown library
+- `generate_slug(text)` - Genera slug URL-friendly desde texto
+
+### 7.3 Manejo de Errores
+Siempre usar try/except en operaciones de BD:
+```python
+try:
+    cursor = get_db_connection().cursor()
+    cursor.execute(query, values)
+    results = cursor.fetchall()
+except mysql.connector.Error as e:
+    print(f"❌ Error BD: {e}")
+    return None
+finally:
+    cursor.close()
+    conn.close()
+```
+
+### 7.4 Emojis para Mensajes de Usuario
+- ✅ Éxito
+- ❌ Error
+- 📁 Directorios
+- 📝 Información
+- 🔍 Vista previa
+- ⚠️ Advertencia
+- 💡 Sugerencia
+
+---
+
+## 8. Git Workflow
+
+### 8.1 Conventional Commits
+```
+feat: add query manager for product extraction
+fix: resolve markdown parsing issue
+refactor: simplify database connection logic
+docs: update README with dump structure
+chore: add python-dotenv dependency
+```
+
+**Tipos válidos**: feat, fix, refactor, docs, chore, style, test, perf
+
+### 8.2 GitFlow (Branching Strategy)
+- `main`: Código production-ready
 - `develop`: Rama de integración
 - `feature/*`: Nuevas funcionalidades
 - `hotfix/*`: Correcciones urgentes
 
-## Tablas Clave de OpenCart 1.5.6
-- `product_description`: Nombres y descripciones de productos
-- `product`: Datos principales de productos
-- `category_description`: Descripciones de categorías (futuro)
-- `url_alias`: URLs SEO
-- `product_to_category`: Relaciones producto-categoría
+### 8.3 .gitignore
+```gitignore
+# Ambiente
+.env
+__pycache__/
+*.py[cod]
 
-## Configuración de Base de Datos
-- **Host**: herbonatura.es
-- **Database**: opencart_6
-- **User**: herbo2017
-- **Tablas**: Sin prefijo (nombres de tabla directos)
+# Dumps y datos temporales
+data/products/dump-*/
+data/categories/dump-*/
+data/import/*.txt
 
-## Al Sugerir Código
-- Mantener funciones pequeñas y enfocadas
-- Incluir manejo de errores para operaciones de base de datos
-- Añadir comentarios solo cuando sea necesario
-- Usar variables de entorno para datos sensibles (credenciales BD en `.env`)
-- Preferir biblioteca estándar cuando sea posible
-- Mantener dependencias mínimas
+# IDE
+.vscode/
+.idea/
 
-## Uso del Modo Chat SEO
-Usa el modo chat personalizado "SEO" al optimizar archivos de productos:
-1. Abre un archivo markdown de producto de `scripts/data/products/`
-2. Invoca el modo SEO en Copilot Chat: `#file:seo.chatmode`
-3. El modo analizará y optimizará el contenido automáticamente con estrategias de engagement
-4. Revisa las sugerencias y aplícalas
-5. Ejecuta `update_products.py` para aplicar cambios a la base de datos
+# OS
+.DS_Store
+Thumbs.db
+```
+
+## 9. Resumen de Responsabilidades por Archivo
+
+| Archivo | Responsabilidad |
+|---------|-----------------|
+| `main.py` | Menú interactivo, dispatcher de operaciones |
+| `scripts/query_manager.py` | Extrae BD → Convierte a Markdown |
+| `scripts/update_manager.py` | Parsea Markdown → Actualiza BD |
+| `scripts/file_manager.py` | Organiza dumps, crea estructura directorio |
+| `scripts/db_manager.py` | Conexión MySQL centralizada |
+| `scripts/utils.py` | Funciones compartidas (slug, regex, HTML) |
+| `.env` | Credenciales MySQL (gitignored) |
+| `README.md` | Documentación usuario |
+| `requirements.txt` | Dependencias Python |
+| `project.instructions.md` | Este archivo (contexto técnico IA) |
+
+## 10. Puntos Clave para Recordar
+
+### ✅ SIEMPRE HACER
+
+1. **Editar solo archivos en `processed/`**, nunca en `original/`
+2. **Usar menú interactivo** (`main.py`), no scripts directos
+3. **Guardar cambios en Markdown** con codificación UTF-8
+4. **Ejecutar dry_run (vista previa)** antes de aplicar cambios
+5. **Mantener estructura de dumps** intacta (no renombrar)
+6. **Usar consultas parametrizadas** en BD (previene SQL injection)
+7. **Confirmar antes de aplicar** cambios en BD (⚠️ IRREVERSIBLES)
+
+### ❌ NUNCA HACER
+
+1. **No modificar** archivos en `original/` (solo referencia)
+2. **No editar** comentario `<!-- language_id: X -->` (necesario para update)
+3. **No renombrar** dumps o subdirectorios
+4. **No mezclar** productos de diferentes dumps en actualización
+5. **No ejecutar** queries SQL directamente sin respaldo
+6. **No ignorar** advertencias del menú interactivo
+7. **No guardar** credenciales en código (usar `.env`)
+
+### 🎯 OBJETIVO FINAL
+
+Crear sistema **seguro**, **versionado** y **auditable** para optimizar descripción de productos con **supervisión humana** y **asistencia de IA**.
 
 ````
