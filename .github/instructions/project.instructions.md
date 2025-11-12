@@ -29,7 +29,7 @@ description: "Instrucciones para el proyecto SEO-processor: herramienta modular 
 - ✅ Seguro (nunca edita original/, solo processed/)
 - ✅ Versionado (dumps timestamped preservan historial)
 - ✅ Revisión manual (supervisión humana de cambios)
-
+- No hagas tests, no hagas ficheros de prueba de ningún tipo
 ## 2. Stack Tecnológico
 
 - **Lenguaje**: Python 3.x

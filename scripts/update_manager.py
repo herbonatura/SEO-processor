@@ -18,14 +18,31 @@ from db_manager import get_db_connection
 def extract_field(content, field_name):
     """
     Extract field content from Markdown section.
-    Captures everything between ## field_name and the next ## section or end of file.
-    Handles nested ### subsections properly.
+    Captures everything between ## field_name and the next ## (not ###) section or end of file.
+    Properly handles nested ### subsections.
     """
-    pattern = rf'## {field_name}\n(.*?)(?=\n##[^#]|\Z)'
+    # Pattern: ## field_name followed by content until next ## at same level (not ###)
+    pattern = rf'## {field_name}\n(.*?)(?=\n## [^#]|\n##$|\Z)'
     match = re.search(pattern, content, re.DOTALL)
     if match:
         field_content = match.group(1).strip()
         return field_content
+    
+    # Debug: Try alternative pattern if first fails
+    alt_pattern = rf'## {field_name}\n(.*?)(?=\n##|\Z)'
+    alt_match = re.search(alt_pattern, content, re.DOTALL)
+    if alt_match:
+        content_raw = alt_match.group(1)
+        # Remove content that starts with ### (subsections of next ##)
+        lines = content_raw.split('\n')
+        result_lines = []
+        for line in lines:
+            if line.startswith('## '):  # Stop if we hit another ## section
+                break
+            result_lines.append(line)
+        field_content = '\n'.join(result_lines).strip()
+        return field_content
+    
     return ''
 
 
@@ -231,6 +248,8 @@ class UpdateManager:
                 cursor.execute(update_query, values)
                 updated_count += 1
                 print(f"✓ Actualizado Producto ID {product['product_id']}")
+            else:
+                updated_count += 1
         
         if not dry_run:
             conn.commit()
