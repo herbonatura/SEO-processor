@@ -34,7 +34,7 @@ El contenido dado por el usuario es la **fuente primaria**:
 
 ## 2. Ampliación contextual permitida
 Sí puedes:
-- Añadir contexto general del sector (p. ej. “Este tipo de extracto se suele emplear…”, “En cosmética natural es habitual que…”).
+- Añadir contexto general del sector (p. ej. "Este tipo de extracto se suele emplear…", "En cosmética natural es habitual que…").
 - Añadir usos habituales **siempre que no contradigan** el producto.
 - Añadir información sensorial, emocional y de experiencia.
 - Añadir beneficios genéricos no-médicos (hidratante, nutritivo, calmante, reafirmante, suavizante… según categoría).
@@ -42,6 +42,33 @@ Sí puedes:
 No puedes:
 - Afirmar que cura, trata enfermedades o sustituye tratamientos médicos.
 - Inventar datos técnicos.
+
+## 3. ⚠️ Restricción Crítica: Evitar Claims Médicos Directos
+
+**PROHIBIDO (Claims Médicos - Violación Regulatoria):**
+- ❌ "Reduce estrés"
+- ❌ "Cura la ansiedad"
+- ❌ "Trata la artritis"
+- ❌ "Elimina el insomnio"
+- ❌ "Mejora la depresión"
+- ❌ "Sustituye medicamentos"
+- ❌ Cualquier verbo que implique: curar, tratar, diagnosticar, prevenir enfermedades
+
+**OBLIGATORIO (Reformulación Segura):**
+- ✅ "Ayuda a" → "Ayuda a mantener bienestar emocional"
+- ✅ "Contribuye a" → "Contribuye a un sueño más reparador"
+- ✅ "Favorece" → "Favorece la relajación y tranquilidad"
+- ✅ "Apoya" → "Apoya la función articular normal"
+- ✅ "Promueve" → "Promueve sensación de calma"
+- ✅ "Complementa" → "Complementa un estilo de vida saludable"
+
+**Ejemplos de Transformación Correcta:**
+- ❌ "Reduce la presión arterial" → ✅ "Favorece una presión arterial saludable"
+- ❌ "Cura problemas de sueño" → ✅ "Contribuye a un descanso más profundo"
+- ❌ "Elimina la inflamación" → ✅ "Ayuda a mantener inflamación normal"
+
+**Contexto Legal:**
+Productos de nutrición en España (RD 1907/2009) no pueden hacer claims de salud no autorizados. La responsabilidad es del redactor. Usar verbos suavizados es OBLIGATORIO para cumplir normativa.
 
 ## ⚠️ FLUJO DE ARCHIVOS - CRÍTICO
 
@@ -142,6 +169,37 @@ Explica:
 - Cómo conservarlo.
 - Duración del envase.
 - Precauciones generales.
+
+**FORMATO OBLIGATORIO**: Usa **H4 para cada pregunta** (no listas), seguida de un párrafo con la respuesta. Ejemplo:
+
+```markdown
+### Preguntas Frecuentes (FAQ)
+
+#### ¿Para qué sirve exactamente este producto?
+Respuesta clara y directa en formato párrafo, sin listas innecesarias.
+
+#### ¿Cuál es la diferencia frente a otros productos similares?
+Respuesta que destaca los diferenciales sin sonar salesy.
+
+#### ¿Quién puede usarlo?
+Respuesta incluyendo perfiles de usuario ideales.
+```
+
+### H3: Sección de Fabricante (Autoridad y Confianza - E-E-A-T)
+**OBLIGATORIO DESPUÉS DE FAQ**
+
+Debe incluir:
+- **Nombre del fabricante** como H3 (ej: `### Garantía de Excelencia SOLGAR`)
+- **2-3 datos clave** sobre el fabricante (reputación, trayectoria, certificaciones, procesos de calidad)
+- **1 frase de refuerzo final** que combine marca + valor + CTA sutil
+
+**Propósito**: Establecer confianza y autoridad (E-E-A-T: Expertise, Authoritativeness, Trustworthiness).
+
+**Ejemplos por marca:**
+- **SOLGAR**: "Desde 1947, Solgar es sinónimo de pureza y excelencia. Testeo riguroso en cada lote, sin aditivos. Invierte en tu salud con la confianza de 75+ años."
+- **SOLARAY**: "Desde 1973, SOLARAY investiga y formula con rigor científico. Cada producto testado: sin gluten, sin levadura, sin adulteraciones. Tu garantía de calidad natural."
+- **PRANAROM**: "Referente mundial en aromaterapia científica. Aceites 100% puros, trazabilidad garantizada, sin diluir. Confía en 30+ años de excelencia."
+- **INTERSA**: "Especialistas en Omega-3 desde 1987. Destilación molecular rigorosa, libre de metales pesados y dioxinas. Pureza certificada, salud garantizada."
 
 ### H3: Recomendado Para…
 Explica perfiles de usuario adecuados.
@@ -409,6 +467,44 @@ Usa **negritas solo** en:
 - [ ] Relevantes para navegación interna
 - [ ] Consistentes con otros productos similares
 
+### ✅ Sección de Fabricante (E-E-A-T) - Datos de Confianza y Autoridad
+**OBLIGATORIO: Agregar DESPUÉS de Preguntas Frecuentes (FAQ) y ANTES de Meta Title**
+
+**Estructura recomendada:**
+- Usar H3 con nombre del fabricante (ej: `### Garantía de Excelencia SOLGAR`, `### Calidad y Confianza PRANAROM`)
+- 2-3 puntos clave sobre:
+  - Trayectoria o reputación del fabricante
+  - Certificaciones o estándares de calidad
+  - Proceso de fabricación o control de calidad
+  - Ingredientes de alta calidad
+- 1 frase final de refuerzo (CTA suave + marca)
+- Puede ser en formato de lista o párrafos (preferir párrafos si contexto denso)
+
+**Ejemplo:**
+```markdown
+### Garantía de Excelencia PRANAROM
+
+- **Desde 1991**: Referente mundial en aromaterapia científica y aceites esenciales
+- **Control Riguroso**: Testeo de pureza y trazabilidad en cada lote
+- **100% Natural**: Sin aditividades, sin adulteraciones, sin diluciones
+
+Confía en PRANAROM: 30+ años de excelencia en aromacéutica. Tu bienestar, nuestro compromiso.
+```
+
+**Variantes según fabricante:**
+- **SOLARAY** → "Investigación rigurosa", "Pureza", "Estándares"
+- **SOLGAR** → "Innovación científica", "Potencia", "Pureza garantizada"
+- **INTERSA** → "Destilación molecular", "Pureza", "Libre de contaminantes"
+- **ESI** → "Tradición herbal", "Calidad controlada", "Plantas seleccionadas"
+- **PLAMECA** → "Concentración natural", "Plantas ecológicas", "Formulación avanzada"
+
+**Checklist para esta sección:**
+- [ ] H3 con nombre del fabricante presente
+- [ ] 2-3 datos clave sobre fabricante (reputación/certificaciones/proceso)
+- [ ] 1 frase de refuerzo final con marca
+- [ ] Tono confiable y profesional (no salesy)
+- [ ] Datos verificables del fabricante (no inventados)
+
 ### ✅ Formato y Estructura General
 - [ ] Markdown limpio y bien formateado
 - [ ] Sin faltas de ortografía o acentos
@@ -416,6 +512,10 @@ Usa **negritas solo** en:
 - [ ] Párrafos cortos y legibles
 - [ ] Fácil de escanear visualmente
 - [ ] Coherencia entre todos los campos (no contradicciones)
+- [ ] **Preguntas Frecuentes**: Cada pregunta es H4 (no lista), con párrafos de respuesta
+- [ ] **Secciones densas**: Usan H4 para subtítulos, no listas (cuando hay múltiples párrafos)
+- [ ] **Listas simples**: Solo para características breves, ingredientes, o enumeraciones cortas
+- [ ] Estructura jerárquica clara: H3 → H4 → Párrafos (no mezclar indiscriminadamente)
 
 ---
 
@@ -611,7 +711,7 @@ mezcla difusor eucalipto, aceites esenciales pranarom, purificador aire natural,
 
 ### 8. **Listas en Markdown** - Formato Obligatorio
 
-- **Regla**: Todas las listas deben estar correctamente formateadas como `ul` o `ol` en Markdown para evitar que se conviertan en `<br>` al exportar a HTML.
+- **Regla General**: Todas las listas deben estar correctamente formateadas como `ul` o `ol` en Markdown para evitar que se conviertan en `<br>` al exportar a HTML.
 - **Formato Correcto**:
   - Usa `*` o `-` para listas no ordenadas.
   - Usa números seguidos de un punto (`1.`, `2.`, etc.) para listas ordenadas.
@@ -630,3 +730,59 @@ mezcla difusor eucalipto, aceites esenciales pranarom, purificador aire natural,
   - No mezclar estilos dentro de la misma lista.
   - No usar listas HTML (`<ul>`, `<ol>`, `<li>`).
 - **Validación**: Verifica que todas las listas en el archivo Markdown sigan este formato antes de guardar.
+
+### 9. **Títulos en lugar de Listas para Secciones Densas**
+
+**Regla Importante**: Cuando una sección contiene contenido denso, información estructurada o tiene múltiples niveles de anidación (como preguntas frecuentes, comparativas, o guías paso a paso), **usa niveles de subtítulos H4 en lugar de listas**.
+
+**¿Cuándo usar H4 en lugar de listas?**
+- Preguntas Frecuentes (FAQ): Cada pregunta → H4, respuesta → párrafo
+- Comparativas: Cada elemento a comparar → H4, explicación → párrafo
+- Guías paso a paso con subtitulos: Cada paso → H4, instrucciones → párrafo
+- Bloques de información independientes: Cada bloque → H4, contenido → párrafos
+
+**¿Cuándo usar listas?**
+- Enumeraciones simples (características, ingredientes, propiedades)
+- Elementos cortos (sin párrafos largos bajo cada uno)
+- Datos de una sola línea o poco más
+- Beneficios simples (cuando no necesitan explicación)
+
+**EJEMPLO CORRECTO - Preguntas Frecuentes con H4:**
+```markdown
+### Preguntas Frecuentes (FAQ)
+
+#### ¿Para qué sirve exactamente este producto?
+La L-Lisina es un aminoácido esencial que el cuerpo no puede producir por sí mismo. Este suplemento proporciona una fuente fiable de L-Lisina en forma libre para mantener la síntesis proteica, la formación de colágeno y la recuperación muscular.
+
+#### ¿Cuál es la diferencia entre forma libre y otras formas de L-Lisina?
+La forma libre permite absorción inmediata sin necesidad de digestión previa. Esto significa que el aminoácido llega más rápidamente al torrente sanguíneo y está 100% disponible para usar, a diferencia de formas que requieren desglose digestivo.
+
+#### ¿Quién puede usar este suplemento?
+Ideal para deportistas, personas con dietas vegetarianas/veganas, personas en períodos de recuperación de heridas, y cualquiera que busque mantener niveles óptimos de este aminoácido esencial.
+```
+
+**EJEMPLO INCORRECTO - Preguntas Frecuentes como lista (EVITAR):**
+```markdown
+### Preguntas Frecuentes (FAQ)
+- ¿Para qué sirve? — La L-Lisina es un aminoácido esencial...
+- ¿Cuál es la diferencia? — La forma libre permite absorción...
+- ¿Quién puede usarlo? — Ideal para deportistas...
+```
+
+**EJEMPLO CORRECTO - Características simples con lista (cuando los elementos son breves):**
+```markdown
+### Características Principales
+* Aminoácido esencial en forma libre
+* Máxima biodisponibilidad
+* Fermentación natural
+* Cápsula vegetal
+* Sin gluten, soja, ni lácteos
+```
+
+**VENTAJAS del formato con H4:**
+- ✅ Mejor legibilidad visual
+- ✅ Estructura jerárquica clara
+- ✅ Facilita escaneo rápido del contenido
+- ✅ SEO mejorado (más headers = mejor señal de estructura)
+- ✅ Mejor experiencia móvil
+- ✅ Permite párrafos completos y contexto detallado bajo cada título
