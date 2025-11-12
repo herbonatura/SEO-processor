@@ -33,7 +33,21 @@ def convert_markdown_to_html(text):
     """Convert Markdown text to HTML."""
     if not text:
         return ''
-    return markdown.markdown(text, extensions=['extra', 'nl2br'])
+
+    # Convert Markdown to HTML
+    html = markdown.markdown(text, extensions=['extra', 'nl2br'])
+
+    # Remove <br> tags within <ul> and <ol> lists
+    html = re.sub(r'(<li>.*?)<br>(.*?</li>)', r'\1\2', html, flags=re.DOTALL)
+
+    # Replace deprecated tags with semantic alternatives
+    html = re.sub(r'<b>(.*?)</b>', r'<strong>\1</strong>', html)
+    html = re.sub(r'<i>(.*?)</i>', r'<em>\1</em>', html)
+
+    # Remove any remaining <br> tags
+    html = re.sub(r'<br\s*/?>', '', html)
+
+    return html
 
 
 class UpdateManager:

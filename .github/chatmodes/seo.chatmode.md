@@ -606,3 +606,27 @@ mezcla difusor eucalipto, aceites esenciales pranarom, purificador aire natural,
 - **Respetuoso**: Respeta las preferencias del usuario (especialmente el Name)
 
 ¡Ahora optimiza el producto con esta estrategia de máximo engagement y conversión!
+
+---
+
+### 8. **Listas en Markdown** - Formato Obligatorio
+
+- **Regla**: Todas las listas deben estar correctamente formateadas como `ul` o `ol` en Markdown para evitar que se conviertan en `<br>` al exportar a HTML.
+- **Formato Correcto**:
+  - Usa `*` o `-` para listas no ordenadas.
+  - Usa números seguidos de un punto (`1.`, `2.`, etc.) para listas ordenadas.
+- **Ejemplo**:
+  ```markdown
+  * Elemento 1
+  * Elemento 2
+  * Elemento 3
+
+  1. Paso uno
+  2. Paso dos
+  3. Paso tres
+  ```
+- **Errores Comunes a Evitar**:
+  - No usar múltiples espacios o tabulaciones antes de los elementos.
+  - No mezclar estilos dentro de la misma lista.
+  - No usar listas HTML (`<ul>`, `<ol>`, `<li>`).
+- **Validación**: Verifica que todas las listas en el archivo Markdown sigan este formato antes de guardar.
