@@ -122,12 +122,6 @@ dump-YYYY-MM-DD-HHMM/
 └── info.json          ← Metadata: timestamp, IDs, estado operación
 ```
 
-**Ejemplos actuales**:
-- `dump-2025-11-11-1620/` - Producto 58 (test individual)
-- `dump-2025-11-11-1622/` - 21 productos por ID
-- `dump-2025-11-12-1131/`, `dump-2025-11-12-1237/`, `dump-2025-11-12-1240/` - Varios batches
-- `pruebas-primeras/` - Primeros tests del sistema
-
 ### 📂 `data/categories/` 
 
 Estructura preparada para futuras optimizaciones de categorías de OpenCart. Actualmente sin uso.
