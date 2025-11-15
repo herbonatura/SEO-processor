@@ -102,57 +102,79 @@ Desde el menú (Opción 2):
 
 ## 📁 Estructura de Datos
 
-### Directorio de Productos
+### Estructura General
 
 ```
-data/products/
-├── dump-2025-11-10-1830/
-│   ├── original/          ← Backup inmutable (snapshot DB)
-│   ├── processed/         ← Copia editable (SEO optimizada)
-│   └── info.json          ← {"timestamp": ..., "product_count": ...}
-├── dump-2025-11-11-1540/
-│   ├── original/
-│   ├── processed/
-│   └── info.json
+data/
+├── products/          ← Dumps de extracción (versionados por timestamp)
+├── categories/        ← Preparado para futuras optimizaciones de categorías
+├── import/            ← Ficheros de importación (listas de IDs)
 └── .gitkeep
 ```
 
-### Directorio de Importación
+### 📦 `data/products/` - Dumps de Productos
 
+Cada extracción crea un dump timestamped con estructura:
+```
+dump-YYYY-MM-DD-HHMM/
+├── original/          ← Backup inmutable (snapshot DB)
+├── processed/         ← Copia editable (SEO optimizada)
+└── info.json          ← Metadata: timestamp, IDs, estado operación
+```
+
+**Ejemplos actuales**:
+- `dump-2025-11-11-1620/` - Producto 58 (test individual)
+- `dump-2025-11-11-1622/` - 21 productos por ID
+- `dump-2025-11-12-1131/`, `dump-2025-11-12-1237/`, `dump-2025-11-12-1240/` - Varios batches
+- `pruebas-primeras/` - Primeros tests del sistema
+
+### 📂 `data/categories/` 
+
+Estructura preparada para futuras optimizaciones de categorías de OpenCart. Actualmente sin uso.
+
+### 📄 `data/import/` - Ficheros de Importación
+
+Ficheros `.txt` con listas de IDs para extracción batch (sin límite de caracteres):
 ```
 data/import/
-├── productos-batch1.txt   ← IDs separados por comas
-├── productos-batch2.txt   ← Sin límite de caracteres
+├── all-without-meta-title.txt   ← Ejemplo: IDs separados por comas
 └── .gitkeep
 ```
 
-### Archivos Markdown
+Uso: Selecciona opción "4 - Extraer desde fichero" en el menú
 
-Formato estándar en `original/` y `processed/`:
+### 📝 Formato de Archivos Markdown
+
+Estructura estándar en directorios `original/` y `processed/`:
+
 ```markdown
 # Product ID: 123
 # Language ID: 1
 
 ## Name
-Producto Ejemplo
+Nombre del Producto
 
 ## Summary
-Descripción breve
+Resumen breve para SEO
 
 ## Description
-Descripción larga en HTML
+Descripción completa del producto (se convierte Markdown → HTML)
 
 ## Meta Title
-Título para SEO
+Título para SERP Google (50-60 caracteres)
 
 ## Meta Description
-Descripción para meta tag
+Descripción meta para búsqueda (150-160 caracteres)
 
 ## Meta Keywords
-palabras, clave, seo
+palabras, clave, seo, producto
 
 <!-- language_id: 1 -->
 ```
+
+**Campos editables en `processed/`**:
+- ✅ Name, Summary, Description, Meta Title, Meta Description, Meta Keywords
+- ❌ NO editar: comentario `<!-- language_id: X -->` (necesario para actualización)
 
 ## 🔄 Flujo Completo
 
