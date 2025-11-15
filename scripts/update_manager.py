@@ -8,63 +8,13 @@ import sys
 import re
 from pathlib import Path
 from dotenv import load_dotenv
-import markdown
 
-sys.path.append(str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).parent))
 
 from db_manager import get_db_connection
-
-
-def extract_field(content, field_name):
-    """
-    Extract field content from Markdown section.
-    Captures everything between ## field_name and the next ## (not ###) section or end of file.
-    Properly handles nested ### subsections.
-    """
-    # Pattern: ## field_name followed by content until next ## at same level (not ###)
-    pattern = rf'## {field_name}\n(.*?)(?=\n## [^#]|\n##$|\Z)'
-    match = re.search(pattern, content, re.DOTALL)
-    if match:
-        field_content = match.group(1).strip()
-        return field_content
-    
-    # Debug: Try alternative pattern if first fails
-    alt_pattern = rf'## {field_name}\n(.*?)(?=\n##|\Z)'
-    alt_match = re.search(alt_pattern, content, re.DOTALL)
-    if alt_match:
-        content_raw = alt_match.group(1)
-        # Remove content that starts with ### (subsections of next ##)
-        lines = content_raw.split('\n')
-        result_lines = []
-        for line in lines:
-            if line.startswith('## '):  # Stop if we hit another ## section
-                break
-            result_lines.append(line)
-        field_content = '\n'.join(result_lines).strip()
-        return field_content
-    
-    return ''
-
-
-def convert_markdown_to_html(text):
-    """Convert Markdown text to HTML."""
-    if not text:
-        return ''
-
-    # Convert Markdown to HTML
-    html = markdown.markdown(text, extensions=['extra', 'nl2br'])
-
-    # Remove <br> tags within <ul> and <ol> lists
-    html = re.sub(r'(<li>.*?)<br>(.*?</li>)', r'\1\2', html, flags=re.DOTALL)
-
-    # Replace deprecated tags with semantic alternatives
-    html = re.sub(r'<b>(.*?)</b>', r'<strong>\1</strong>', html)
-    html = re.sub(r'<i>(.*?)</i>', r'<em>\1</em>', html)
-
-    # Remove any remaining <br> tags
-    html = re.sub(r'<br\s*/?>', '', html)
-
-    return html
+from markdown_manager import MarkdownManager
+from exceptions import MarkdownValidationError
+from logger import log
 
 
 class UpdateManager:
@@ -78,29 +28,45 @@ class UpdateManager:
         """
         Parse a single product Markdown file and extract product data.
         
+        Includes comprehensive validation:
+        - Structure validation (Product ID, Language ID presence)
+        - HTML tag detection and reporting
+        - Required fields presence and non-empty validation
+        - Line-level error reporting
+        
         Args:
             file_path: Path to the product .md file
         
         Returns:
             Product dictionary with updated content
+        
+        Raises:
+            MarkdownValidationError: If validation fails with detailed error info
         """
+        # Validate file before processing
+        MarkdownManager.validate_file(file_path)
+        
+        # File is valid, now extract content
         content = Path(file_path).read_text(encoding='utf-8')
         
         product_id_match = re.search(r'\*\*Product ID:\*\* (\d+)', content)
         language_id_match = re.search(r'<!-- language_id: (\d+) -->', content)
         
         if not product_id_match or not language_id_match:
-            return None
+            raise MarkdownValidationError(
+                "No se encontraron los identificadores de producto o idioma",
+                file_path=file_path
+            )
         
         product = {
             'product_id': int(product_id_match.group(1)),
             'language_id': int(language_id_match.group(1)),
-            'name': extract_field(content, 'Name'),
-            'summary': extract_field(content, 'Summary'),
-            'description': extract_field(content, 'Description'),
-            'meta_title': extract_field(content, 'Meta Title'),
-            'meta_description': extract_field(content, 'Meta Description'),
-            'meta_keyword': extract_field(content, 'Meta Keywords')
+            'name': MarkdownManager.extract_field(content, 'Name'),
+            'summary': MarkdownManager.extract_field(content, 'Summary'),
+            'description': MarkdownManager.extract_field(content, 'Description'),
+            'meta_title': MarkdownManager.extract_field(content, 'Meta Title'),
+            'meta_description': MarkdownManager.extract_field(content, 'Meta Description'),
+            'meta_keyword': MarkdownManager.extract_field(content, 'Meta Keywords')
         }
         
         return product
@@ -109,19 +75,29 @@ class UpdateManager:
         """
         Parse all product Markdown files in a directory.
         
+        Validates each file and reports any errors with file path and line numbers.
+        Stops on first error to prevent partial data import.
+        
         Args:
             data_dir: Path to the directory containing .md files
         
         Returns:
-            List of product dictionaries
+            List of product dictionaries (all validated)
+        
+        Raises:
+            MarkdownValidationError: On first validation error encountered
         """
         products = []
         md_files = sorted(Path(data_dir).glob('*.md'))
         
         for file_path in md_files:
-            product = self.parse_markdown_file(file_path)
-            if product:
-                products.append(product)
+            try:
+                product = self.parse_markdown_file(file_path)
+                if product:
+                    products.append(product)
+            except MarkdownValidationError as e:
+                # Re-raise with full context - this halts the import process
+                raise e
         
         return products
     
@@ -204,7 +180,7 @@ class UpdateManager:
             Number of products updated
         """
         if not products:
-            print("❌ No hay productos para actualizar")
+            log.error("No hay productos para actualizar")
             return 0
         
         conn = get_db_connection()
@@ -227,11 +203,11 @@ class UpdateManager:
         product_ids = [p['product_id'] for p in products]
         
         if dry_run:
-            print(f"\n📋 [PREVIEW] Productos a actualizar ({len(products)} total):")
+            log.preview(f"Productos a actualizar ({len(products)} total):")
             print(f"   IDs: {', '.join(map(str, sorted(product_ids)))}")
         
         for product in products:
-            description_html = convert_markdown_to_html(product['description'])
+            description_html = MarkdownManager.convert_markdown_to_html(product['description'])
             
             values = (
                 product['name'],
@@ -247,13 +223,13 @@ class UpdateManager:
             if not dry_run:
                 cursor.execute(update_query, values)
                 updated_count += 1
-                print(f"✓ Actualizado Producto ID {product['product_id']}")
+                log.item(f"Actualizado Producto ID {product['product_id']}")
             else:
                 updated_count += 1
         
         if not dry_run:
             conn.commit()
-            print(f"\n✅ {updated_count} producto(s) actualizado(s) correctamente")
+            log.success(f"{updated_count} producto(s) actualizado(s) correctamente")
         else:
             print(f"\n[PREVIEW] Se actualizarían {len(products)} producto(s)")
         
@@ -266,6 +242,9 @@ class UpdateManager:
         """
         Update products from a specific dump's processed/ folder.
         
+        Validates all files before processing. On validation error, stops and reports
+        with detailed line and product information.
+        
         Args:
             dump_dir: Path to dump directory
             product_ids: List of specific product IDs to update. If None, updates all products in dump.
@@ -273,18 +252,21 @@ class UpdateManager:
         
         Returns:
             Number of products updated
+        
+        Raises:
+            MarkdownValidationError: On any validation error (with full context)
         """
         processed_dir = Path(dump_dir) / 'processed'
         
         if not processed_dir.exists():
-            print(f"❌ No existe la carpeta processed/ en {dump_dir}")
+            log.error(f"No existe la carpeta processed/ en {dump_dir}")
             return 0
         
         # Get all available product IDs
         available_ids = self.get_product_ids_from_dump(dump_dir)
         
         if not available_ids:
-            print(f"❌ No se encontraron archivos .md en {processed_dir}")
+            log.error(f"No se encontraron archivos .md en {processed_dir}")
             return 0
         
         # Determine which products to process
@@ -292,38 +274,57 @@ class UpdateManager:
             # Filter to only valid IDs that exist in the dump
             invalid_ids = [pid for pid in product_ids if pid not in available_ids]
             if invalid_ids:
-                print(f"⚠️  IDs no encontrados en el dump: {', '.join(map(str, invalid_ids))}")
+                log.warning(f"IDs no encontrados en el dump: {', '.join(map(str, invalid_ids))}")
             
             valid_product_ids = [pid for pid in product_ids if pid in available_ids]
             if not valid_product_ids:
-                print(f"❌ Ninguno de los IDs especificados se encuentran en el dump")
+                log.error("Ninguno de los IDs especificados se encuentran en el dump")
                 return 0
         else:
             valid_product_ids = available_ids
         
-        # Parse only the requested products
+        # Parse only the requested products with validation
         products = []
+        validation_errors = []
+        
         for product_id in sorted(valid_product_ids):
-            file_path = processed_dir / f"{product_id}-*.md"
             matching_files = list(processed_dir.glob(f"{product_id}-*.md"))
             
             if matching_files:
-                product = self.parse_markdown_file(matching_files[0])
-                if product:
-                    products.append(product)
+                try:
+                    product = self.parse_markdown_file(matching_files[0])
+                    if product:
+                        products.append(product)
+                except MarkdownValidationError as e:
+                    # Collect validation error - don't stop, continue processing
+                    validation_errors.append(str(e))
+        
+        # Report any validation errors
+        if validation_errors:
+            print("\n" + "="*60)
+            log.header("ERRORES DE VALIDACIÓN ENCONTRADOS")
+            print("="*60)
+            for error_msg in validation_errors:
+                print(f"\n{error_msg}")
+            print("\n" + "="*60)
+            log.error("No se pudieron procesar los productos debido a errores de validación")
+            raise MarkdownValidationError(
+                "Existen errores de validación en los archivos Markdown. "
+                "Por favor, revisa los mensajes arriba y corrige los archivos."
+            )
         
         if not products:
-            print(f"❌ No se pudieron procesar los productos del dump")
+            log.error("No se pudieron procesar los productos del dump")
             return 0
         
         dump_name = Path(dump_dir).name
-        print(f"📁 Dump: {dump_name}")
-        print(f"✅ Productos en dump: {len(available_ids)} (IDs: {', '.join(map(str, available_ids))})")
+        log.package(f"Dump: {dump_name}")
+        log.success(f"Productos en dump: {len(available_ids)} (IDs: {', '.join(map(str, available_ids))})")
         
         if product_ids:
-            print(f"📌 Seleccionados para actualizar: {len(products)} (IDs: {', '.join(map(str, sorted(valid_product_ids)))})\n")
+            log.focus(f"Seleccionados para actualizar: {len(products)} (IDs: {', '.join(map(str, sorted(valid_product_ids)))})\n")
         else:
-            print(f"📌 Actualizando todos los productos del dump\n")
+            log.focus(f"Actualizando todos los productos del dump\n")
         
         return self.update_database(products, dry_run)
     
@@ -331,17 +332,26 @@ class UpdateManager:
         """
         Update a single product from a Markdown file.
         
+        Validates the file before processing with detailed error reporting.
+        
         Args:
             file_path: Path to the product .md file
             dry_run: If True, only preview changes
         
         Returns:
             1 if updated, 0 otherwise
+        
+        Raises:
+            MarkdownValidationError: If validation fails (with full context)
         """
-        product = self.parse_markdown_file(file_path)
+        try:
+            product = self.parse_markdown_file(file_path)
+        except MarkdownValidationError as e:
+            print(e)
+            return 0
         
         if not product:
-            print(f"❌ No se pudo parsear el archivo {file_path}")
+            log.error(f"No se pudo parsear el archivo {file_path}")
             return 0
         
         return self.update_database([product], dry_run)

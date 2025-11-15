@@ -10,6 +10,8 @@ import shutil
 from pathlib import Path
 from datetime import datetime
 
+from logger import log
+
 
 class FileManager:
     """Manages file operations and metadata tracking for extraction/update operations."""
