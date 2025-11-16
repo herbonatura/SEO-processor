@@ -17,7 +17,6 @@ class MarkdownManager:
     
     # Patterns for validation
     PRODUCT_ID_PATTERN = r'\*\*Product ID:\*\* (\d+)'
-    LANGUAGE_ID_PATTERN = r'<!-- language_id: (\d+) -->'
     HTML_TAG_PATTERN = r'<(?!--)[^>]+>'  # Matches HTML tags but not HTML comments
     
     REQUIRED_FIELDS = ['Name', 'Summary', 'Description', 'Meta Title', 'Meta Description', 'Meta Keywords']
@@ -204,7 +203,6 @@ class MarkdownManager:
         markdown_content += f"## Meta Title\n{product['meta_title'] or ''}\n\n"
         markdown_content += f"## Meta Description\n{product['meta_description'] or ''}\n\n"
         markdown_content += f"## Meta Keywords\n{product['meta_keyword'] or ''}\n\n"
-        markdown_content += f"<!-- language_id: {product['language_id']} -->\n"
         
         return markdown_content
     
@@ -270,14 +268,6 @@ class MarkdownManager:
         if not re.search(MarkdownManager.PRODUCT_ID_PATTERN, content):
             raise MarkdownValidationError(
                 "Falta el identificador de producto (**Product ID:**)",
-                file_path=file_path,
-                product_id=product_id
-            )
-        
-        # Check Language ID
-        if not re.search(MarkdownManager.LANGUAGE_ID_PATTERN, content):
-            raise MarkdownValidationError(
-                "Falta el identificador de idioma (<!-- language_id: N -->)",
                 file_path=file_path,
                 product_id=product_id
             )
