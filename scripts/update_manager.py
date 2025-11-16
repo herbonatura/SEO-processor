@@ -24,6 +24,35 @@ class UpdateManager:
         """Initialize UpdateManager."""
         load_dotenv()
     
+    def _log_sql_trace(self, query, values):
+        """
+        Log SQL query with values for debugging.
+        
+        Args:
+            query: SQL query template with %s placeholders
+            values: Tuple of values to be substituted
+        """
+        # Replace %s with actual values for display (showing first 50 chars of long fields)
+        display_values = []
+        for value in values:
+            if isinstance(value, str):
+                if len(value) > 50:
+                    display_values.append(f"'{value[:50]}...'")
+                else:
+                    display_values.append(f"'{value}'")
+            else:
+                display_values.append(str(value))
+        
+        # Build display query
+        display_query = query
+        for value in display_values:
+            display_query = display_query.replace('%s', value, 1)
+        
+        log.plain("\n   SQL TRACE:")
+        for line in display_query.split('\n'):
+            log.plain(f"   {line}")
+        log.plain("")
+    
     def parse_markdown_file(self, file_path):
         """
         Parse a single product Markdown file and extract product data.
@@ -50,17 +79,16 @@ class UpdateManager:
         content = Path(file_path).read_text(encoding='utf-8')
         
         product_id_match = re.search(r'\*\*Product ID:\*\* (\d+)', content)
-        language_id_match = re.search(r'<!-- language_id: (\d+) -->', content)
         
-        if not product_id_match or not language_id_match:
+        if not product_id_match:
             raise MarkdownValidationError(
-                "No se encontraron los identificadores de producto o idioma",
+                "No se encontró el identificador de producto",
                 file_path=file_path
             )
         
         product = {
             'product_id': int(product_id_match.group(1)),
-            'language_id': int(language_id_match.group(1)),
+            'language_id': 2,  # Always use Spanish (language_id = 2)
             'name': MarkdownManager.extract_field(content, 'Name'),
             'summary': MarkdownManager.extract_field(content, 'Summary'),
             'description': MarkdownManager.extract_field(content, 'Description'),
@@ -221,9 +249,12 @@ class UpdateManager:
             )
             
             if not dry_run:
+                # Log SQL trace
+                log.item(f"Actualizando Producto ID {product['product_id']}")
+                self._log_sql_trace(update_query, values)
+                
                 cursor.execute(update_query, values)
                 updated_count += 1
-                log.item(f"Actualizado Producto ID {product['product_id']}")
             else:
                 updated_count += 1
         
