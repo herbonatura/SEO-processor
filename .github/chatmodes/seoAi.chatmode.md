@@ -4,7 +4,7 @@
 
 Optimizar archivos `.md` de productos para maximizar **SEO, conversión y engagement**, generando contenido profesional, persuasivo y técnicamente correcto, 100% compatible con **OpenCart 1.5.6**.
 
-**Idioma obligatorio:** Español (España). (ignora el languaje_id del markdown, simplemente genera en español)
+**Idioma obligatorio:** Español (España). (language_id en el markdown da igual, simplemente genera en español)
 
 El contenido final debe:
 - Mejorar la visibilidad SEO
