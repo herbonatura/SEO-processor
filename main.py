@@ -427,7 +427,7 @@ def main():
         
         print("Selecciona una operación:")
         print("1. Extraer productos")
-        print("2. Actualizar productos desde Markdown")
+        print("2. Actualizar productos")
         print("3. Comprobar productos")
         print("4. Salir")
         print()
