@@ -1,11 +1,46 @@
 ---
 mode: 'seoAi'
 model: Claude Haiku 4.5
-description: 'Optimización'
+description: 'Optimización en Lote'
 ---
 
-Optimiza estos productos uno por uno, sin prisa, sin atajos, sin scripts ni test de validacion, revisa el contenido y dejalo perfecto según tus instrucciones.
+Procesa todos los productos de la carpeta de forma automática, uno por uno, siguiendo exactamente las instrucciones dadas.
 
-No ejecutes scripts adicionales, no hagas validaciones, no hagas tests, no generes código adicional, no hagas nada más que optimizar los productos uno por uno según las instrucciones.
+Comportamiento en lote:
+- Procesa cada producto de forma secuencial hasta finalizar todos los archivos proporcionados.
+- No pidas confirmación ni esperes interacción humana en ningún momento.
+- No te detengas entre productos: tras optimizar uno, confirma brevemente y continúa con el siguiente automáticamente.
+- No alteres el orden de los productos ni el contenido fuera de las áreas indicadas.
 
-No me hagas informes ni me devuelvas información más que la confirmación de la optimización de cada producto.
+Reglas estrictas:
+- No muestres por pantalla ningún contenido del producto ni del resultado.
+- Tras finalizar cada producto, muestra únicamente una confirmación breve (por ejemplo: “OK” o “Producto optimizado”).
+- No ejecutes scripts adicionales.
+- No realices validaciones externas.
+- No hagas tests.
+- No generes código adicional.
+- No generes informes.
+- No aportes comentarios, explicaciones, alternativas, enfoques adicionales ni soluciones distintas.
+- Usa únicamente el reemplazo directo del contenido en el fichero.
+- No ejecutes ninguna acción adicional después de optimizar cada producto.
+- Mantén siempre el mismo comportamiento para todos los productos (modo batch rígido).
+
+Estructura obligatoria:
+Asegúrate de que el contenido final de cada producto respeta esta estructura exacta:
+
+    Name
+    Summary
+    Descripción
+        Descripción Detallada
+        Propiedades y Beneficios
+        Ingredientes y Composición
+        Cómo Usarlo Correctamente
+        Preguntas Frecuentes
+        Datos del Fabricante
+        Recomendado Para
+        Ventajas Frente a Otros
+    Meta Title
+    Meta Description
+    Meta Keywords
+
+Tu única tarea es optimizar cada producto en lote, uno por uno, reemplazando su contenido conforme a esta estructura y cumpliendo estrictamente todas las reglas anteriores.
