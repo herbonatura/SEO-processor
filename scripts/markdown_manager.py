@@ -155,25 +155,73 @@ class MarkdownManager:
     def convert_html_to_markdown(html):
         """
         Convert HTML to Markdown using markdownify.
+        Removes HTML tags, decodes entities, and formats according to seoAi.chatmode.md rules.
+        
+        Formatting rules:
+        - Lists use "-" instead of "*"
+        - Blank line BEFORE lists (but NOT between list items)
+        - H3 for section headers, H4 for subsections
+        - Bold for emphasis on key terms
+        - No emojis or special characters
         
         Args:
             html: HTML string to convert
         
         Returns:
-            Markdown string
+            Markdown string (plain text with Markdown formatting for emphasis/lists)
         """
         if not html:
             return ''
         
+        import html as html_module
+        import re
+        
+        # First, decode HTML entities
+        text = html_module.unescape(html)
+        
+        # Then try markdownify for better Markdown conversion
         try:
             from markdownify import markdownify as md
-            return md(html).strip()
-        except ImportError:
-            # Fallback if markdownify not available
-            return html.strip()
+            # markdownify works on decoded HTML
+            markdown_text = md(text).strip()
+        except (ImportError, Exception):
+            # Fallback if markdownify fails
+            markdown_text = text
+        
+        # Remove any remaining HTML tags aggressively
+        markdown_text = re.sub(r'<[^>]+>', '', markdown_text)
+        
+        # Convert "*" list markers to "-" (seoAi.chatmode.md requirement)
+        # Pattern: lines starting with "* " become "- "
+        markdown_text = re.sub(r'^\* ', '- ', markdown_text, flags=re.MULTILINE)
+        
+        # AGGRESSIVE: Remove blank lines between list items
+        # Pattern: "- item\n\n- item" → "- item\n- item"
+        # Repeat until no more matches (handles multiple blank lines)
+        prev = None
+        while prev != markdown_text:
+            prev = markdown_text
+            markdown_text = re.sub(r'(^- [^\n]+)\n\n+(- )', r'\1\n\2', markdown_text, flags=re.MULTILINE)
+        
+        # Ensure blank line BEFORE first list (exactly one blank line)
+        # Look for: non-list content followed immediately by a list
+        # Pattern: "text\n- " → "text\n\n- "
+        # Only replace if there's NOT already a blank line
+        markdown_text = re.sub(r'([^\n-])\n(- )', r'\1\n\n\2', markdown_text)
+        
+        # Clean up multiple consecutive blank lines (keep max 2)
+        markdown_text = re.sub(r'\n\n\n+', '\n\n', markdown_text)
+        
+        # Convert __text__ to **text** (ensure bold consistency)
+        markdown_text = re.sub(r'__([^_]+)__', r'**\1**', markdown_text)
+        
+        # Final cleanup
+        markdown_text = markdown_text.strip()
+        
+        return markdown_text
     
     @staticmethod
-    def create_product_markdown(product):
+    def create_product_markdown(product, convert_html=True):
         """
         Convert product dictionary to Markdown format (for extraction).
         
@@ -183,6 +231,8 @@ class MarkdownManager:
             product: Dictionary with product data from database
                     Must have: product_id, language_id, name, summary, description,
                               meta_title, meta_description, meta_keyword
+            convert_html: If True, converts HTML description to Markdown.
+                          If False, keeps raw HTML.
         
         Returns:
             Formatted markdown string
@@ -197,8 +247,12 @@ class MarkdownManager:
         markdown_content += f"## Summary\n{product['summary'] or ''}\n\n"
         
         description = product['description'] or ''
-        description_md = MarkdownManager.convert_html_to_markdown(description) if description else ''
-        markdown_content += f"## Description\n{description_md}\n\n"
+        if convert_html:
+            description_content = MarkdownManager.convert_html_to_markdown(description) if description else ''
+        else:
+            description_content = description
+            
+        markdown_content += f"## Description\n{description_content}\n\n"
         
         markdown_content += f"## Meta Title\n{product['meta_title'] or ''}\n\n"
         markdown_content += f"## Meta Description\n{product['meta_description'] or ''}\n\n"
