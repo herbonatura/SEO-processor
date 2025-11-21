@@ -58,7 +58,7 @@ python main.py
 Menú interactivo con 4 opciones:
 1. **Extraer productos** (4 formas: lotes, ID, múltiples, fichero)
 2. **Actualizar productos** (vista previa o aplicar)
-3. **Comprobar productos** (validación)
+3. **Comprobar productos** (validación de integridad)
 4. **Salir**
 
 ---
@@ -98,17 +98,6 @@ data/products/dump-2025-11-21-1320/
    - ❌ NO edites: `<!-- language_id: X -->` (necesario para actualización)
    - ❌ Sin HTML: solo Markdown puro (`**negrita**`, `*énfasis*`, párrafos)
 4. **Guarda** (Cmd+S)
-
-**Prompt recomendado para Copilot:**
-```
-Optimiza este producto para SEO:
-- Name: Patrón [Cantidad] - [Ingrediente] - [Tipo] - [MARCA]
-- Summary: 100-150 caracteres con beneficio principal
-- Description: Detallada con beneficio, características, uso, certificaciones
-- Meta Title: 50-60 caracteres máx. Patrón: [Palabra Clave] | [Beneficio] | [Marca]
-- Meta Description: 150-160 caracteres máx.
-- Meta Keywords: 8-12 términos separados por comas
-```
 
 **Estructura del archivo Markdown:**
 ```markdown
@@ -156,6 +145,31 @@ Productos a actualizar (5 total): 1890, 1891, 1892, 1903, 1904
 - Convierte Markdown → HTML (Description)
 - Prepara UPDATE parametrizado
 - Ejecuta o muestra vista previa
+
+### 3️⃣ (Alt) Comprobación: Validación de Integridad
+
+**Opción 3 del menú:**
+
+Verifica que los productos contengan los campos requeridos correctamente formateados:
+
+1. **Desde dump**: Selecciona un dump completo y valida todos sus productos
+2. **Por ID único**: Valida un producto específico en BD
+
+**Validaciones realizadas:**
+- ✅ Campos requeridos presentes (Name, Summary, Description, Meta Title, Meta Description, Meta Keywords)
+- ✅ Longitud de campos (Meta Title < 255, Meta Description < 255, etc.)
+- ✅ Sin etiquetas HTML en Description (solo Markdown puro)
+- ✅ Formato Markdown válido
+
+**Resultado:**
+```
+✓ Producto 1890: OK
+✓ Producto 1891: OK
+✗ Producto 1892: FALLO - Meta Keywords faltando
+  → Fichero de corrección: data/products/dump-*/correction/1892-producto.md
+```
+
+Si hay productos inválidos, el sistema ofrece cargar ficheros de corrección automáticamente.
 
 ---
 
