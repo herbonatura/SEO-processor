@@ -24,7 +24,7 @@ class QueryManager:
     def __init__(self):
         """Initialize QueryManager."""
         load_dotenv()
-        self.file_manager = FileManager(Path(__file__).parent.parent / "data" / "products")
+        self.file_manager = FileManager(Path(__file__).parent.parent.parent / "data" / "products")
     
     def _query_products(self, query, params=None):
         """
