@@ -5,11 +5,14 @@ Provides validation, parsing, conversion, and field extraction utilities.
 Centralizes all markdown-related operations for consistency across the application.
 """
 
-import re
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+
+import re
 import markdown as md_lib
 
-from exceptions import MarkdownValidationError
+from scripts.core.exceptions import MarkdownValidationError
 
 
 class MarkdownManager:
@@ -19,7 +22,7 @@ class MarkdownManager:
     PRODUCT_ID_PATTERN = r'\*\*Product ID:\*\* (\d+)'
     HTML_TAG_PATTERN = r'<(?!--)[^>]+>'  # Matches HTML tags but not HTML comments
     
-    REQUIRED_FIELDS = ['Name', 'Summary', 'Description', 'Meta Title', 'Meta Description', 'Meta Keywords']
+    REQUIRED_FIELDS = ['Name', 'Summary', 'Description', 'Meta Title', 'Meta Description', 'Meta Keyword']
     
     # ==================== FIELD EXTRACTION ====================
     
@@ -256,7 +259,7 @@ class MarkdownManager:
         
         markdown_content += f"## Meta Title\n{product['meta_title'] or ''}\n\n"
         markdown_content += f"## Meta Description\n{product['meta_description'] or ''}\n\n"
-        markdown_content += f"## Meta Keywords\n{product['meta_keyword'] or ''}\n\n"
+        markdown_content += f"## Meta Keyword\n{product['meta_keyword'] or ''}\n\n"
         
         return markdown_content
     
@@ -371,7 +374,7 @@ class MarkdownManager:
         """
         Validate that all required fields are present and non-empty.
         
-        Required fields: Name, Summary, Description, Meta Title, Meta Description, Meta Keywords
+        Required fields: Name, Summary, Description, Meta Title, Meta Description, Meta Keyword
         
         Raises:
             MarkdownValidationError: If any required field is missing or empty

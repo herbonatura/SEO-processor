@@ -8,13 +8,19 @@ import sys
 from pathlib import Path
 from dotenv import load_dotenv
 
-sys.path.insert(0, str(Path(__file__).parent / 'scripts'))
+sys.path.insert(0, str(Path(__file__).parent))
 
-from query_manager import QueryManager
-from update_manager import UpdateManager
-from check_manager import CheckManager
-from logger import log
-from utils import parse_comma_separated_ids
+from scripts.database.query_manager import QueryManager
+from scripts.database.update_manager import UpdateManager
+from scripts.validation.check_manager import CheckManager
+from scripts.core.log_manager import log
+from scripts.core.utils import parse_comma_separated_ids
+from scripts.core.ui_helpers import (
+    select_dump_interactive,
+    select_products_scope_interactive,
+    handle_operation_error,
+    input_positive_integer
+)
 
 
 def extract_menu():
@@ -137,65 +143,15 @@ def check_menu():
     products_dir = Path(__file__).parent / "data" / "products"
     
     if choice == "1":
-        # Check from dump
+        # Check from dump - using refactored helper
         update_manager = UpdateManager()
         
-        if not products_dir.exists():
-            log.error(f"Directorio no encontrado: {products_dir}")
+        selected_dump = select_dump_interactive(update_manager, products_dir)
+        if selected_dump is None:
             return
         
-        dumps = update_manager.get_dump_processed_dirs(products_dir)
-        if not dumps:
-            log.error("No se encontraron dumps con archivos procesados")
-            log.hint("Ejecuta primero alguna opción de extracción")
-            return
-        
-        if len(dumps) > 1:
-            log.package("Dumps disponibles con archivos procesados:\n")
-            for idx, dump in enumerate(dumps, 1):
-                print(f"{idx}. {dump['dump_name']}")
-                print(f"   Productos: {dump['count']} - IDs: {', '.join(map(str, dump['product_ids']))}")
-            
-            try:
-                selection = input(f"\nSelecciona dump (1-{len(dumps)}): ").strip()
-                dump_idx = int(selection) - 1
-                if dump_idx < 0 or dump_idx >= len(dumps):
-                    log.error("Selección inválida")
-                    return
-                selected_dump = dumps[dump_idx]
-            except ValueError:
-                log.error("Debes ingresar un número válido")
-                return
-        else:
-            selected_dump = dumps[0]
-            log.package(f"Usando dump: {selected_dump['dump_name']}\n")
-        
-        print(f"\n¿Qué deseas hacer?")
-        print(f"1. Comprobar TODOS los productos del dump ({selected_dump['count']} total)")
-        print(f"2. Comprobar productos específicos (seleccionar por ID)")
-        print(f"3. Cancelar")
-        
-        scope_choice = input("\nElige una opción (1-3): ").strip()
-        selected_product_ids = None
-        
-        if scope_choice == "1":
-            selected_product_ids = None
-        elif scope_choice == "2":
-            log.file(f"IDs disponibles en este dump: {', '.join(map(str, selected_dump['product_ids']))}")
-            print("   Ingresa los IDs separados por comas")
-            print("   Ejemplo: 58,62,64")
-            ids_input = input("\nIDs a comprobar: ").strip()
-            
-            if not ids_input:
-                log.error("No se ingresó ningún ID")
-                return
-            
-            selected_product_ids = parse_comma_separated_ids(ids_input)
-            if not selected_product_ids:
-                log.error("No se encontraron IDs válidos")
-                return
-        else:
-            log.error("Operación cancelada")
+        scope_mode, selected_product_ids = select_products_scope_interactive(selected_dump)
+        if scope_mode is None:
             return
         
         try:
@@ -216,17 +172,14 @@ def check_menu():
                     handle_check_errors(check_manager, check_results)
         
         except Exception as e:
-            log.error(f"Error en la operación: {str(e)}")
-            log.hint("Por favor, intenta de nuevo")
-            input("\nPresiona Enter para volver al menú principal...")
+            handle_operation_error(e, "comprobación de productos")
             return
     
     elif choice == "2":
         # Check direct by ID
         try:
-            product_id = int(input("\n¿Cuál es el ID del producto a comprobar? "))
-            if product_id <= 0:
-                log.error("El ID debe ser mayor a 0")
+            product_id = input_positive_integer("\n¿Cuál es el ID del producto a comprobar? ")
+            if product_id is None:
                 return
             
             check_results = check_manager.check_products([product_id])
@@ -238,12 +191,8 @@ def check_menu():
                 if check_results['invalid'] > 0:
                     handle_check_errors(check_manager, check_results)
         
-        except ValueError:
-            log.error("Por favor ingresa un número válido")
         except Exception as e:
-            log.error(f"Error en la operación: {str(e)}")
-            log.hint("Por favor, intenta de nuevo")
-            input("\nPresiona Enter para volver al menú principal...")
+            handle_operation_error(e, "comprobación de producto")
             return
     
     elif choice == "3":
@@ -278,7 +227,7 @@ def handle_check_errors(check_manager, check_results):
             
             if response == 'si':
                 try:
-                    from update_manager import UpdateManager
+                    from scripts.database.update_manager import UpdateManager
                     update_manager = UpdateManager()
                     
                     # Parse and show the file content
@@ -291,7 +240,7 @@ def handle_check_errors(check_manager, check_results):
                         log.item(f"Summary: {product['summary'][:50]}...")
                         log.item(f"Meta Title: {product['meta_title']}")
                         log.item(f"Meta Description: {product['meta_description'][:50]}...")
-                        log.item(f"Meta Keywords: {product['meta_keyword'][:50]}...")
+                        log.item(f"Meta Keyword: {product['meta_keyword'][:50]}...")
                         
                         # Ask if user wants to apply the update
                         print()
@@ -329,62 +278,14 @@ def update_menu():
     if choice in ["1", "2"]:
         dry_run = (choice == "1")
         
-        if not products_dir.exists():
-            log.error(f"Directorio no encontrado: {products_dir}")
+        # Use refactored dump selection helper
+        selected_dump = select_dump_interactive(update_manager, products_dir)
+        if selected_dump is None:
             return
         
-        dumps = update_manager.get_dump_processed_dirs(products_dir)
-        if not dumps:
-            log.error("No se encontraron dumps con archivos procesados")
-            log.hint("Ejecuta primero alguna opción de extracción")
-            return
-        
-        if len(dumps) > 1:
-            log.package("Dumps disponibles con archivos procesados:\n")
-            for idx, dump in enumerate(dumps, 1):
-                print(f"{idx}. {dump['dump_name']}")
-                print(f"   Productos: {dump['count']} - IDs: {', '.join(map(str, dump['product_ids']))}")
-            
-            try:
-                selection = input(f"\nSelecciona dump (1-{len(dumps)}): ").strip()
-                dump_idx = int(selection) - 1
-                if dump_idx < 0 or dump_idx >= len(dumps):
-                    log.error("Selección inválida")
-                    return
-                selected_dump = dumps[dump_idx]
-            except ValueError:
-                log.error("Debes ingresar un número válido")
-                return
-        else:
-            selected_dump = dumps[0]
-            log.package(f"Usando dump: {selected_dump['dump_name']}\n")
-        
-        print(f"\n¿Qué deseas hacer?")
-        print(f"1. Actualizar TODOS los productos del dump ({selected_dump['count']} total)")
-        print(f"2. Actualizar productos específicos (seleccionar por ID)")
-        print(f"3. Cancelar")
-        
-        scope_choice = input("\nElige una opción (1-3): ").strip()
-        selected_product_ids = None
-        
-        if scope_choice == "1":
-            selected_product_ids = None
-        elif scope_choice == "2":
-            log.file(f"IDs disponibles en este dump: {', '.join(map(str, selected_dump['product_ids']))}")
-            print("   Ingresa los IDs separados por comas")
-            print("   Ejemplo: 58,62,64")
-            ids_input = input("\nIDs a actualizar: ").strip()
-            
-            if not ids_input:
-                log.error("No se ingresó ningún ID")
-                return
-            
-            selected_product_ids = parse_comma_separated_ids(ids_input)
-            if not selected_product_ids:
-                log.error("No se encontraron IDs válidos")
-                return
-        else:
-            log.error("Operación cancelada")
+        # Use refactored product scope helper
+        scope_mode, selected_product_ids = select_products_scope_interactive(selected_dump)
+        if scope_mode is None:
             return
         
         if dry_run:
@@ -401,15 +302,14 @@ def update_menu():
             dump_path = selected_dump['processed_dir'].parent
             update_manager.update_from_dump(dump_path, product_ids=selected_product_ids, dry_run=dry_run)
         except Exception as e:
-            log.error(f"Error en la operación: {str(e)}")
-            log.hint("Por favor, revisa los archivos Markdown y vuelve a intentar")
-            input("\nPresiona Enter para volver al menú principal...")
+            handle_operation_error(e, "actualización de productos")
             return
     
     elif choice == "3":
         return
     else:
         log.error("Opción no válida")
+
 
 
 def main():

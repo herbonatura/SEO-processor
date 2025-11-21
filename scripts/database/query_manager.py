@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 """
 Query manager for extracting products from OpenCart database.
@@ -8,13 +9,13 @@ import sys
 from pathlib import Path
 from dotenv import load_dotenv
 
-sys.path.append(str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from db_manager import get_db_connection
-from file_manager import FileManager
-from markdown_manager import MarkdownManager
-from logger import log
-from utils import generate_filename, parse_comma_separated_ids
+from scripts.database.db_manager import get_db_connection
+from scripts.database.file_manager import FileManager
+from scripts.markdown.markdown_manager import MarkdownManager
+from scripts.core.log_manager import log
+from scripts.core.utils import generate_filename, parse_comma_separated_ids
 
 
 class QueryManager:

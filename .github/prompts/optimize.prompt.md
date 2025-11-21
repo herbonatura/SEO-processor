@@ -41,6 +41,6 @@ Asegúrate de que el contenido final de cada producto respeta esta estructura ex
         Ventajas Frente a Otros
     Meta Title
     Meta Description
-    Meta Keywords
+    Meta Keyword
 
 Tu única tarea es optimizar cada producto en lote, uno por uno, reemplazando su contenido conforme a esta estructura y cumpliendo estrictamente todas las reglas anteriores.

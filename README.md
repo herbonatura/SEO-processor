@@ -160,14 +160,14 @@ Título para SERP Google (50-60 caracteres)
 ## Meta Description
 Descripción meta para búsqueda (150-160 caracteres)
 
-## Meta Keywords
+## Meta Keyword
 palabras, clave, seo, producto
 
 <!-- language_id: 1 -->
 ```
 
 **Campos editables en `processed/`**:
-- ✅ Name, Summary, Description, Meta Title, Meta Description, Meta Keywords
+- ✅ Name, Summary, Description, Meta Title, Meta Description, Meta Keyword
 - ❌ NO editar: comentario `<!-- language_id: X -->` (necesario para actualización)
 
 ## 🔄 Flujo Completo

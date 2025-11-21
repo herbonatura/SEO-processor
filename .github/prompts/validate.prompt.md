@@ -40,6 +40,6 @@ Estructura obligatoria a verificar:
         Ventajas Frente a Otros
     Meta Title
     Meta Description
-    Meta Keywords
+    Meta Keyword
 
 Tu única tarea es verificar esta estructura en cada producto y reportar su estado de forma concisa.

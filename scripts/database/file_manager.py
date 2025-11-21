@@ -4,13 +4,11 @@ File manager for handling file operations with metadata tracking.
 Creates timestamped dump folders with operation info for extraction/update workflows.
 """
 
-import os
 import json
-import shutil
 from pathlib import Path
 from datetime import datetime
 
-from logger import log
+from scripts.core.log_manager import log
 
 
 class FileManager:
@@ -79,28 +77,12 @@ class FileManager:
         
         return self.dump_dir
     
-    def copy_original_to_processed(self):
-        """
-        Copy all files from original/ to processed/.
-        
-        Returns:
-            Number of files copied
-        """
-        if self.dump_dir is None or not self.original_dir.exists():
-            raise RuntimeError("No dump directory created or original directory not found.")
-        
-        file_count = 0
-        for file_path in self.original_dir.glob('*'):
-            if file_path.is_file():
-                dest_path = self.processed_dir / file_path.name
-                shutil.copy2(file_path, dest_path)
-                file_count += 1
-        
-        return file_count
-    
+
     def save_file(self, filename, content, is_markdown=True, to_processed=False):
         """
         Save a file to the dump directory (original/ or processed/).
+        
+        Validates UTF-8 encoding before saving to prevent file corruption.
         
         Args:
             filename: Name of the file
@@ -110,20 +92,37 @@ class FileManager:
         
         Returns:
             Path to the saved file
+        
+        Raises:
+            RuntimeError: If dump directory not created or UTF-8 encoding fails
         """
         if self.dump_dir is None:
             raise RuntimeError("No dump directory created. Call create_dump() first.")
+        
+        # Validate UTF-8 encoding
+        try:
+            if isinstance(content, bytes):
+                # Decode and re-encode to validate
+                content = content.decode('utf-8')
+            # Validate by encoding to bytes
+            content.encode('utf-8')
+        except UnicodeDecodeError as e:
+            raise RuntimeError(f"Invalid UTF-8 encoding in file content: {str(e)}")
+        except UnicodeEncodeError as e:
+            raise RuntimeError(f"Content contains characters that cannot be encoded as UTF-8: {str(e)}")
         
         if is_markdown and not filename.endswith('.md'):
             filename += '.md'
         
         target_dir = self.processed_dir if to_processed else self.original_dir
         
-        file_path = target_dir / filename
-        file_path.write_text(content, encoding='utf-8')
-        self.file_count += 1
-        
-        return file_path
+        try:
+            file_path = target_dir / filename
+            file_path.write_text(content, encoding='utf-8')
+            self.file_count += 1
+            return file_path
+        except IOError as e:
+            raise RuntimeError(f"Failed to write file {filename}: {str(e)}")
     
     def save_info(self, additional_data=None):
         """
@@ -159,15 +158,3 @@ class FileManager:
         """Get the current dump directory path."""
         return self.dump_dir
     
-    def get_latest_dump(self):
-        """
-        Get the latest dump directory.
-        
-        Returns:
-            Path to the latest dump directory, or None if no dumps exist
-        """
-        if not self.base_dir.exists():
-            return None
-        
-        dumps = sorted([d for d in self.base_dir.iterdir() if d.is_dir() and d.name.startswith('dump-')])
-        return dumps[-1] if dumps else None

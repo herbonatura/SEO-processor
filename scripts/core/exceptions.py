@@ -4,7 +4,7 @@ Centralized exceptions for SEO-processor.
 Provides consistent error handling across the application.
 """
 
-from logger import log
+from .log_manager import log
 
 
 class SEOProcessorException(Exception):

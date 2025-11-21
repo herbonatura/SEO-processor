@@ -9,12 +9,13 @@ import re
 from pathlib import Path
 from dotenv import load_dotenv
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from db_manager import get_db_connection
-from markdown_manager import MarkdownManager
-from exceptions import MarkdownValidationError
-from logger import log
+from scripts.database.db_manager import get_db_connection
+from scripts.markdown.markdown_manager import MarkdownManager
+from scripts.core.exceptions import MarkdownValidationError
+from scripts.core.log_manager import log
+from scripts.core.utils import clean_plain_text
 
 
 class UpdateManager:
@@ -62,11 +63,11 @@ class UpdateManager:
             'product_id': int(product_id_match.group(1)),
             'language_id': 2,  # Always use Spanish (language_id = 2)
             'name': MarkdownManager.extract_field(content, 'Name'),
-            'summary': MarkdownManager.extract_field(content, 'Summary'),
+            'summary': clean_plain_text(MarkdownManager.extract_field(content, 'Summary')),
             'description': MarkdownManager.extract_field(content, 'Description'),
             'meta_title': MarkdownManager.extract_field(content, 'Meta Title'),
             'meta_description': MarkdownManager.extract_field(content, 'Meta Description'),
-            'meta_keyword': MarkdownManager.extract_field(content, 'Meta Keywords')
+            'meta_keyword': MarkdownManager.extract_field(content, 'Meta Keyword')
         }
         
         return product

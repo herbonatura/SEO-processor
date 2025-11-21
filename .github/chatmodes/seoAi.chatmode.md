@@ -152,7 +152,7 @@ Ejemplo correcto:
 
 ### Contenido
 - [ ] Mantiene fidelidad al original, no eliminar la cabecera del fichero (hasta después del productId)
-- [ ] Siempre existen los bloques obligatorios (Name, Summary, Description, Meta Title, Meta Description, Meta Keywords), y tienen contenido dentro
+- [ ] Siempre existen los bloques obligatorios (Name, Summary, Description, Meta Title, Meta Description, Meta Keyword), y tienen contenido dentro
 - [ ] No queda código html, emojis o símbolos no permitidos
 - [ ] Beneficios realistas (sin claims médicos)
 - [ ] Contrasta fuentes fidedignas
