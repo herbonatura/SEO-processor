@@ -1,256 +1,326 @@
 # SEO-processor
 
-Sistema de gestión de optimización SEO para productos de herbonatura.es. Permite extraer productos de OpenCart 1.5.6, optimizarlos con estrategia de engagement y actualizar la base de datos con contenido mejorado.
+**Herramienta modular Python para optimización SEO de productos OpenCart 1.5.6**
 
-## 🎯 Características
+Sistema de gestión de optimización SEO para [herbonatura.es](https://herbonatura.es). Flujo de tres fases: extracción a Markdown, optimización con GitHub Copilot, y actualización automática en base de datos.
 
-- ✅ **Extracción versioning**: Crea dumps timestamped con estructura `original/` y `processed/`
-- ✅ **Flujo separado**: Extrae a `original/` (backup), trabajas en `processed/` (editable)
-- ✅ **Conecta con OpenCart 1.5.6**: Lee/escribe en MySQL database
-- ✅ **SEO-optimizado**: Estrategia de engagement + conversión
-- ✅ **Copilot Chat integration**: Usa `#file:seo.chatmode` para optimizar
-- ✅ **Menu interactivo**: Selecciona operaciones desde menú principal
-- ✅ **Arquitectura modular**: QueryManager, UpdateManager, FileManager separados
+**Versión**: 5.0 | **Estado**: Producción | **Rama**: develop
 
-## 📋 Instalación
+## 🎯 Características Clave
 
-1. Clonar repositorio:
-```bash
-git clone https://github.com/herbonatura/SEO-processor.git
-cd SEO-processor
-```
+- ✅ Flujo de 3 fases: Extracción → Optimización → Actualización
+- ✅ Versionado de dumps timestamped con backup inmutable (`original/`) + editable (`processed/`)
+- ✅ Arquitectura modular: QueryManager, UpdateManager, FileManager, DbManager
+- ✅ Seguridad: nunca modifica `original/`, solo `processed/`
+- ✅ Validación Markdown: campos requeridos, sin HTML, estructura bien-formada
+- ✅ Conversión Markdown ↔ HTML: limpia y semántica
+- ✅ Menú interactivo CLI + Copilot Chat integration
+- ✅ Batch processing: extrae múltiples productos desde fichero sin límite
+- ✅ Dry-run mode: vista previa de cambios antes de aplicar
 
-2. Crear entorno virtual:
-```bash
-python3 -m venv venv
-source venv/bin/activate  # En Windows: venv\Scripts\activate
-```
+## 📋 Instalación Rápida
 
-3. Instalar dependencias:
-```bash
-pip install -r requirements.txt
-```
+### Requisitos
+- Python 3.8+, MySQL 5.7+ (OpenCart 1.5.6), Git
 
-4. Configurar variables de entorno:
-```bash
-cp .env.example .env
-# Edita .env con credenciales MySQL y API keys
-```
+### Pasos
 
-## 🚀 Uso
+1. **Clonar repositorio:**
+   ```bash
+   git clone https://github.com/herbonatura/SEO-processor.git
+   cd SEO-processor
+   ```
 
-### Menú Principal
+2. **Crear entorno virtual e instalar:**
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+3. **Configurar credenciales:**
+   ```bash
+   cp .env.example .env
+   # Edita .env con tus credenciales MySQL
+   ```
+
+4. **Verificar instalación:**
+   ```bash
+   python main.py
+   ```
+
+## 🚀 Uso Rápido
+
 ```bash
 python main.py
 ```
 
-Accede a todas las operaciones desde un menú interactivo:
-1. **Extraer productos** - Múltiples opciones de extracción
-2. **Actualizar productos** - Aplicar cambios desde dumps
-3. **Salir** - Cierra la aplicación
+Menú interactivo con 4 opciones:
+1. **Extraer productos** (4 formas: lotes, ID, múltiples, fichero)
+2. **Actualizar productos** (vista previa o aplicar)
+3. **Comprobar productos** (validación)
+4. **Salir**
 
-### 1. Extraer Productos
+---
 
-Desde el menú (Opción 1):
+## 📦 Flujo de Tres Fases
 
-**Opción 1 - Extraer por lotes:**
-- Introduce cantidad de productos
-- Se crean en `data/products/dump-YYYY-MM-DD-HHMM/`
+### 1️⃣ Extracción: Base de Datos → Markdown
 
-**Opción 2 - Extraer producto específico:**
-- Ingresa un ID único
-- Crea dump con ese producto
+**Opción 1 del menú** ofrece 4 formas:
 
-**Opción 3 - Extraer múltiples por IDs:**
-- IDs separados por comas: `1,2,3,5,10,25,...`
-- Máximo ~5000 caracteres en consola
+| Opción | Uso | Límite |
+|--------|-----|--------|
+| **Lotes** | Extrae N primeros productos | ~50 recomendado |
+| **ID único** | Extrae 1 producto por ID | 1 producto |
+| **Múltiples IDs** | `1890,1891,1892,...` | ~5000 caracteres |
+| **Desde fichero** ⭐ | Lee de `data/import/*.txt` | **Sin límite** |
 
-**Opción 4 - Extraer desde fichero:** ⭐ **RECOMENDADO**
-1. Crea fichero `.txt` en `data/import/`
-2. Añade IDs separados por comas: `1,2,3,5,10,25,...`
-3. Sin límite de caracteres
-4. Selecciona desde el menú
-
-**Resultado común:**
+**Fichero de importación** (`data/import/mi-lista.txt`):
 ```
-data/products/dump-2025-11-11-1540/
-├── original/           ← Backup inmutable (de base de datos)
-├── processed/          ← Copia editable (SEO optimizada)
-└── info.json           ← Metadata de operación
+1, 2, 3, 5, 10, 25, 1890, 1891, ...
 ```
 
-### 2. Optimizar con Copilot Chat
-
-1. Abre archivo desde `processed/`:  
-   `data/products/dump-YYYY-MM-DD-HHMM/processed/1-producto.md`
-2. En Copilot Chat: Menciona `#file:seo.chatmode`
-3. Aplica las optimizaciones sugeridas
-4. Guarda cambios
-
-### 3. Actualizar Base de Datos
-
-Desde el menú (Opción 2):
-
-**Modo Vista Previa:**
-- Simula actualización sin modificar DB
-- Perfecto para revisar cambios
-
-**Modo Aplicar Cambios:**
-- Confirma y aplica a la base de datos
-- Lee desde `processed/` del dump seleccionado
-- Actualiza tabla `product_description` en OpenCart
-
-## 📁 Estructura de Datos
-
-### Estructura General
-
+**Resultado:**
 ```
-data/
-├── products/          ← Dumps de extracción (versionados por timestamp)
-├── categories/        ← Preparado para futuras optimizaciones de categorías
-├── import/            ← Ficheros de importación (listas de IDs)
-└── .gitkeep
+data/products/dump-2025-11-21-1320/
+├── original/           ← Backup inmutable (HTML crudo)
+├── processed/          ← Copia editable (Markdown)
+└── info.json           ← Metadata
 ```
 
-### 📦 `data/products/` - Dumps de Productos
+### 2️⃣ Optimización: Markdown + GitHub Copilot
 
-Cada extracción crea un dump timestamped con estructura:
+1. **Abre** archivo de `processed/`: `1890-producto.md`
+2. **Copilot Chat** (Cmd+Shift+I): solicita optimización SEO
+3. **Edita manualmente** (supervisión crítica):
+   - ✅ Edita: Name, Summary, Description, Meta Title, Meta Description, Meta Keywords
+   - ❌ NO edites: `<!-- language_id: X -->` (necesario para actualización)
+   - ❌ Sin HTML: solo Markdown puro (`**negrita**`, `*énfasis*`, párrafos)
+4. **Guarda** (Cmd+S)
+
+**Prompt recomendado para Copilot:**
 ```
-dump-YYYY-MM-DD-HHMM/
-├── original/          ← Backup inmutable (snapshot DB)
-├── processed/         ← Copia editable (SEO optimizada)
-└── info.json          ← Metadata: timestamp, IDs, estado operación
-```
-
-### 📂 `data/categories/` 
-
-Estructura preparada para futuras optimizaciones de categorías de OpenCart. Actualmente sin uso.
-
-### 📄 `data/import/` - Ficheros de Importación
-
-Ficheros `.txt` con listas de IDs para extracción batch (sin límite de caracteres):
-```
-data/import/
-├── all-without-meta-title.txt   ← Ejemplo: IDs separados por comas
-└── .gitkeep
+Optimiza este producto para SEO:
+- Name: Patrón [Cantidad] - [Ingrediente] - [Tipo] - [MARCA]
+- Summary: 100-150 caracteres con beneficio principal
+- Description: Detallada con beneficio, características, uso, certificaciones
+- Meta Title: 50-60 caracteres máx. Patrón: [Palabra Clave] | [Beneficio] | [Marca]
+- Meta Description: 150-160 caracteres máx.
+- Meta Keywords: 8-12 términos separados por comas
 ```
 
-Uso: Selecciona opción "4 - Extraer desde fichero" en el menú
-
-### 📝 Formato de Archivos Markdown
-
-Estructura estándar en directorios `original/` y `processed/`:
-
+**Estructura del archivo Markdown:**
 ```markdown
-# Product ID: 123
-# Language ID: 1
+# Producto - MARCA
+
+**Product ID:** 1890
 
 ## Name
-Nombre del Producto
+Título del producto
 
 ## Summary
-Resumen breve para SEO
+Resumen breve
 
 ## Description
-Descripción completa del producto (se convierte Markdown → HTML)
+Descripción completa
 
 ## Meta Title
-Título para SERP Google (50-60 caracteres)
+Título para SERP
 
 ## Meta Description
-Descripción meta para búsqueda (150-160 caracteres)
+Description meta
 
-## Meta Keyword
-palabras, clave, seo, producto
+## Meta Keywords
+palabras, clave, seo
 
-<!-- language_id: 1 -->
+<!-- language_id: 2 -->
 ```
 
-**Campos editables en `processed/`**:
-- ✅ Name, Summary, Description, Meta Title, Meta Description, Meta Keyword
-- ❌ NO editar: comentario `<!-- language_id: X -->` (necesario para actualización)
+### 3️⃣ Actualización: Markdown → Base de Datos
 
-## 🔄 Flujo Completo
+**Opción 2 del menú:**
 
-```
-1. EXTRAER              2. OPTIMIZAR            3. ACTUALIZAR
-   (database)           (Copilot Chat)         (database)
-   
-original/ ←────────── processed/ ────────→ database
-  ↓                        ↓
-Backup               [#seo.chatmode]
-(inmutable)          (editable)
+1. **Selecciona dump** a actualizar
+2. **Vista previa (dry-run)**: revisa cambios sin modificar BD
+3. **Aplicar cambios**: ejecuta UPDATE + COMMIT (requiere confirmación)
+
+```bash
+Productos a actualizar (5 total): 1890, 1891, 1892, 1903, 1904
+✅ 5 producto(s) actualizado(s) correctamente
 ```
 
-**Flujo de Manager:**
+**Internamente:**
+- Parsea `.md` de `processed/`
+- Valida campos requeridos
+- Convierte Markdown → HTML (Description)
+- Prepara UPDATE parametrizado
+- Ejecuta o muestra vista previa
+
+---
+
+## 📁 Estructura de Directorios
+
 ```
-QueryManager          UpdateManager          FileManager
-  • extract_batch()   • parse_markdown()     • dump_operations()
-  • extract_by_id()   • update_database()    • metadata tracking
-  • extract_by_ids()  • update_from_dump()   • file organization
-  • extract_from_file() • get_dump_dirs()
+SEO-processor/
+├── main.py                          # Entry point (menú CLI)
+├── requirements.txt
+├── README.md
+├── .env, .env.example
+├── .gitignore
+│
+├── scripts/
+│   ├── core/                        # Funcionalidades compartidas
+│   │   ├── exceptions.py, log_manager.py, ui_helpers.py, utils.py
+│   │
+│   ├── database/                    # Operaciones con BD
+│   │   ├── db_manager.py            # Conexión MySQL
+│   │   ├── query_manager.py         # BD → Markdown
+│   │   ├── update_manager.py        # Markdown → BD
+│   │   └── file_manager.py          # Gestión de dumps
+│   │
+│   ├── markdown/
+│   │   └── markdown_manager.py      # Validación y conversión
+│   │
+│   └── validation/
+│       └── check_manager.py         # Comprobación de integridad
+│
+├── data/
+│   ├── products/
+│   │   ├── dump-YYYY-MM-DD-HHMM/    # Timestamp-based dumps
+│   │   │   ├── original/            # Backup BD (HTML crudo)
+│   │   │   ├── processed/           # Copia editable (Markdown)
+│   │   │   └── info.json            # Metadata
+│   │   └── .gitkeep
+│   │
+│   ├── categories/                  # Futuro
+│   ├── import/                      # Ficheros .txt con IDs
+│   └── .gitkeep
+│
+└── .github/
+    ├── instructions/
+    │   └── project.instructions.md
+    └── prompts/
+        └── optimize.prompt.md
 ```
 
-## 🏗️ Arquitectura
+**Dumps versionados** (`dump-YYYY-MM-DD-HHMM/`):
+```
+├── original/            # Snapshot BD, nunca se modifica
+├── processed/           # Copia editable para optimizar
+└── info.json            # Metadata: timestamp, operación, IDs
+```
 
-### Managers
+**`info.json` ejemplo:**
+```json
+{
+  "timestamp": "2025-11-21T13:20:30.123456",
+  "operation": "extract_by_ids",
+  "product_ids": [1890, 1891, 1892],
+  "file_count": 3,
+  "status": "success"
+}
+```
 
-**QueryManager** (`scripts/query_manager.py`)
-- Extrae productos de OpenCart
-- Genera dumps timestamped
-- Crea markdown desde datos DB
+**`data/import/` ficheros:** Lista de IDs separados por comas, sin límite de caracteres.
 
-**UpdateManager** (`scripts/update_manager.py`)
-- Parsea markdown a diccionarios
-- Convierte HTML a markdown (y viceversa)
-- Ejecuta UPDATE en OpenCart
-- Soporta dry-run para vista previa
+---
 
-**FileManager** (`scripts/file_manager.py`)
-- Gestiona estructura de dumps
-- Crea directorios `original/` y `processed/`
-- Mantiene metadata en `info.json`
-- Localiza archivos de importación
+## 🏗️ Arquitectura de Managers
 
-**DbManager** (`scripts/db_manager.py`)
-- Proporciona conexión a MySQL
-- Gestiona credenciales desde `.env`
+| Manager | Responsabilidad | Métodos principales |
+|---------|-----------------|-------------------|
+| **QueryManager** | Extrae BD → Markdown | `extract_batch()`, `extract_by_id()`, `extract_by_ids()`, `extract_from_file()` |
+| **UpdateManager** | Parsea Markdown → Actualiza BD | `parse_markdown_file()`, `parse_all_markdown_files()`, `update_database()` |
+| **FileManager** | Organiza dumps y ficheros | `create_dump()`, `save_file()`, `save_metadata()`, `copy_original_to_processed()` |
+| **DbManager** | Conexión MySQL centralizada | `get_db_connection()` |
+| **MarkdownManager** | Validación y conversión | `extract_field()`, `convert_markdown_to_html()`, `convert_html_to_markdown()`, `validate_file()` |
 
-### Utilidades
+---
 
-- `utils.py`: Funciones compartidas (extract_field, convert HTML/Markdown)
+## 📖 Base de Datos OpenCart
 
-## 🛠 Tech Stack
+### Tabla `product_description`
 
-- **Python 3.8+**
-- **MySQL 5.7+** (OpenCart 1.5.6)
-- **Markdown** (formato de productos)
-- **pathlib** (gestión de archivos)
-- **python-dotenv** (configuración)
-- **BeautifulSoup4** (conversión HTML/Markdown)
+| Campo | Descripción | Longitud |
+|-------|-------------|----------|
+| `product_id` | ID único producto | - |
+| `language_id` | ID idioma (2=español) | - |
+| `name` | Título del producto | 255 |
+| `summary` | Resumen breve | - |
+| `description` | Descripción (HTML) | - |
+| `meta_title` | Título para SERP | 255 |
+| `meta_description` | Meta description | 255 |
+| `meta_keyword` | Palabras clave | 255 |
+
+### Campos SEO
+
+**Name**: Patrón `[Cantidad] - [Ingrediente] - [Tipo] - [MARCA]` (ej: "30ml Mezcla Difusor Eucalipto Purificador - PRANAROM")
+
+**Summary**: 100-150 caracteres con beneficio principal
+
+**Description**: Contenido detallado (se edita Markdown → se convierte HTML):
+- Beneficio emocional + características + modo de uso + preguntas frecuentes + certificaciones
+
+**Meta Title**: 50-60 caracteres máx. Patrón: `[Palabra Clave] | [Beneficio] | [Marca]`
+
+**Meta Description**: 150-160 caracteres máx.
+
+**Meta Keywords**: 8-12 términos separados por comas
+
+---
+
+## �� Stack Tecnológico
+
+- **Python 3.8+**, **MySQL 5.7+** (OpenCart 1.5.6)
+- **mysql-connector-python**, **python-dotenv**, **markdown**, **pathlib**
+- **Git**, **GitHub**, **VS Code**, **GitHub Copilot**
+
+---
+
+## ✅ Checklist Pre-Actualización
+
+Antes de aplicar cambios en BD:
+
+- [ ] Ejecuta extracción (`python main.py` → Opción 1)
+- [ ] Verifica dump en `data/products/dump-*/` con `original/`, `processed/`, `info.json`
+- [ ] Optimiza contenido desde `processed/` con Copilot Chat
+- [ ] Ejecuta vista previa (`python main.py` → Opción 2 → dry-run)
+- [ ] Verifica cambios son correctos
+- [ ] Aplica cambios (`python main.py` → Opción 2 → apply) con confirmación 'si'
+
+---
+
+## 🐛 Troubleshooting
+
+**"No se puede conectar a la BD"**
+- Verifica `.env`: host, user, password, database
+- Comprueba: `mysql -u herbo2017 -p`
+
+**"Campo requerido no encontrado: 'Meta Keywords'"**
+- Verifica archivo Markdown tenga todas las secciones con nombres exactos
+
+**"Se encontró etiqueta HTML"**
+- Reemplaza `<b>` con `**` (negrita Markdown)
+- Reemplaza `<i>` con `*` (énfasis Markdown)
+- Reemplaza `<br>` con párrafos separados
+
+**"Falta el identificador de producto"**
+- No elimines línea `**Product ID:** XXXX`
+
+---
 
 ## 📚 Documentación Adicional
 
-- **Gestión de dumps**: Ver `scripts/file_manager.py`
-- **Estrategia SEO**: Ver `#file:seo.chatmode` en Copilot Chat
-- **Variables de entorno**: Ver `.env.example`
+- **Instrucciones IA**: `.github/instructions/project.instructions.md`
+- **Variables de entorno**: `.env.example`
+- **Prompts de optimización**: `.github/prompts/optimize.prompt.md`
 
-## 📝 Desarrollo
+---
 
-- **Rama principal**: `develop` (herbonatura)
-- **Estrategia**: GitFlow
-- **Commits**: Conventional Commits
-- **Versioning**: Timestamp-based dumps
+## 👥 Contribuciones
 
-## ✅ Checklist de Buenas Prácticas
-
-Antes de hacer cambios en producción:
-- [ ] Ejecuta extracción (crea dump)
-- [ ] Usa Copilot Chat para optimizar (directorio `processed/`)
-- [ ] Revisa cambios en modo vista previa (Update → Opción 1)
-- [ ] Verifica `info.json` tiene metadata correcta
-- [ ] Aplica cambios en modo aplicar (Update → Opción 2)
-- [ ] Confirma actualización en base de datos
+Reporta bugs en GitHub Issues.
 
 ## 📄 Licencia
 
