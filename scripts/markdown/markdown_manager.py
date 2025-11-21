@@ -22,7 +22,7 @@ class MarkdownManager:
     PRODUCT_ID_PATTERN = r'\*\*Product ID:\*\* (\d+)'
     HTML_TAG_PATTERN = r'<(?!--)[^>]+>'  # Matches HTML tags but not HTML comments
     
-    REQUIRED_FIELDS = ['Name', 'Summary', 'Description', 'Meta Title', 'Meta Description', 'Meta Keyword']
+    REQUIRED_FIELDS = ['Name', 'Summary', 'Description', 'Meta Title', 'Meta Description', 'Meta Keywords']
     
     # ==================== FIELD EXTRACTION ====================
     
@@ -259,7 +259,7 @@ class MarkdownManager:
         
         markdown_content += f"## Meta Title\n{product['meta_title'] or ''}\n\n"
         markdown_content += f"## Meta Description\n{product['meta_description'] or ''}\n\n"
-        markdown_content += f"## Meta Keyword\n{product['meta_keyword'] or ''}\n\n"
+        markdown_content += f"## Meta Keywords\n{product['meta_keyword'] or ''}\n\n"
         
         return markdown_content
     
@@ -374,7 +374,7 @@ class MarkdownManager:
         """
         Validate that all required fields are present and non-empty.
         
-        Required fields: Name, Summary, Description, Meta Title, Meta Description, Meta Keyword
+        Required fields: Name, Summary, Description, Meta Title, Meta Description, Meta Keywords
         
         Raises:
             MarkdownValidationError: If any required field is missing or empty

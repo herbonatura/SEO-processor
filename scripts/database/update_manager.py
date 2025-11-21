@@ -67,7 +67,7 @@ class UpdateManager:
             'description': MarkdownManager.extract_field(content, 'Description'),
             'meta_title': MarkdownManager.extract_field(content, 'Meta Title'),
             'meta_description': MarkdownManager.extract_field(content, 'Meta Description'),
-            'meta_keyword': MarkdownManager.extract_field(content, 'Meta Keyword')
+            'meta_keyword': MarkdownManager.extract_field(content, 'Meta Keywords')
         }
         
         return product

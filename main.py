@@ -240,7 +240,7 @@ def handle_check_errors(check_manager, check_results):
                         log.item(f"Summary: {product['summary'][:50]}...")
                         log.item(f"Meta Title: {product['meta_title']}")
                         log.item(f"Meta Description: {product['meta_description'][:50]}...")
-                        log.item(f"Meta Keyword: {product['meta_keyword'][:50]}...")
+                        log.item(f"Meta Keywords: {product['meta_keyword'][:50]}...")
                         
                         # Ask if user wants to apply the update
                         print()
