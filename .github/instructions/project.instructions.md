@@ -125,7 +125,7 @@ Título para SEO
 ## Meta Description
 Descripción meta
 
-## Meta Keywords
+## Meta Keyword
 palabras, clave, seo
 
 <!-- language_id: 1 -->
@@ -250,7 +250,7 @@ data/products/dump-2025-11-11-1545/
 - ✅ `## Description` - Contenido completo (se convierte Markdown → HTML)
 - ✅ `## Meta Title` - Título para SERP Google (50-60 caracteres)
 - ✅ `## Meta Description` - Meta description (150-160 caracteres)
-- ✅ `## Meta Keywords` - Palabras clave (8-12 términos separados por comas)
+- ✅ `## Meta Keyword` - Palabras clave (8-12 términos separados por comas)
 
 **⚠️ NO TOCAR**:
 - ❌ `<!-- language_id: X -->` (comentario al final - necesario para actualización)
@@ -356,7 +356,7 @@ WHERE product_id = %s AND language_id = %s
 - **Ejemplo**: "Purifica tu hogar con aceites esenciales 100% BIO. Mezcla Eucalipto, Ravintsara y Laurel. ¡Compra ahora!"
 - **Importancia**: VITAL para CTR desde búsqueda
 
-#### 6. **Meta Keywords** - Palabras Clave Meta
+#### 6. **Meta Keyword** - Palabras Clave Meta
 - **Cantidad**: 8-12 términos separados por comas
 - **Elementos a incluir**: Nombre, ingredientes, beneficios, marca, certificaciones
 - **Ejemplo**: "mezcla difusor eucalipto, aceites esenciales bio, purificador aire, aromaterapia, pranarom"

@@ -94,3 +94,57 @@ def parse_comma_separated_ids(input_string):
     
     # Return sorted unique IDs
     return sorted(set(product_ids))
+
+
+def clean_plain_text(text):
+    """
+    Remove all Markdown formatting from text for plain text fields.
+    
+    Removes:
+    - Bold markers: **text** → text
+    - Italic markers: *text* → text, _text_ → text
+    - Code markers: `code` → code
+    - Links: [text](url) → text
+    - Headers: # Title → Title
+    - Lists: - item → item
+    - HTML entities and tags
+    
+    Used for fields that should be pure plain text (e.g., Summary).
+    
+    Args:
+        text: Text potentially containing Markdown formatting
+    
+    Returns:
+        Plain text without Markdown formatting
+    """
+    if not text:
+        return text
+    
+    # Remove bold markers: **text** → text
+    text = re.sub(r'\*\*(.+?)\*\*', r'\1', text)
+    
+    # Remove italic markers: *text* → text, _text_ → text
+    text = re.sub(r'(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)', r'\1', text)
+    text = re.sub(r'_(.+?)_', r'\1', text)
+    
+    # Remove code markers: `code` → code
+    text = re.sub(r'`(.+?)`', r'\1', text)
+    
+    # Remove markdown links: [text](url) → text
+    text = re.sub(r'\[(.+?)\]\(.+?\)', r'\1', text)
+    
+    # Remove headers: # Title → Title
+    text = re.sub(r'^#+\s+', '', text, flags=re.MULTILINE)
+    
+    # Remove list markers: - item, * item, + item → item
+    text = re.sub(r'^\s*[-*+]\s+', '', text, flags=re.MULTILINE)
+    
+    # Remove HTML entities and tags
+    text = re.sub(r'<[^>]+>', '', text)
+    text = re.sub(r'&[a-z]+;', '', text, flags=re.IGNORECASE)
+    
+    # Clean up excessive whitespace
+    text = re.sub(r'\n\s*\n', '\n', text)  # Remove blank lines
+    text = re.sub(r'\s+', ' ', text)  # Collapse multiple spaces
+    
+    return text.strip()

@@ -38,6 +38,8 @@ El contenido final debe:
 - Conservar datos técnicos y marca
 - Mantener coherencia con el fabricante
 - **Contrastar siempre la información** con fuentes fidedignas (fabricantes, guías oficiales, bases de datos del sector)
+- Mantener la estructura de campos a optimizar, sin dejar campos sin rellenar, aunque el contenido original sea escaso o aunque haya apartados similares, usar los de la plantilla SEO.
+- No ejecutar acciones adicionales del terminal para el reemplazo, ir sobre el fichero enriqueciendo el contenido.
 
 ### 2. Ampliación Contextual Permitida
 Puedes añadir:
@@ -63,6 +65,9 @@ No puedes:
 ---
 
 ## 🧱 CAMPOS A OPTIMIZAR
+IMPORTANTE: aunque el fichero tenga ya contenido, no reutilizarlo tal cual, siempre reprocesarlo para mejorar SEO, legibilidad y conversión. Reescribirlo con un enfoque SEO profesional y además siguiendo las pautas de este documento.
+
+Usar estos campos siempre, con contenido variado más o menos extenso pero siempre respetando estos campos, no usando otros, o los existentes en el documento original.
 
 ### 1. **Name**
 - No reformatear automáticamente
@@ -147,7 +152,7 @@ Ejemplo correcto:
 
 ### Contenido
 - [ ] Mantiene fidelidad al original, no eliminar la cabecera del fichero (hasta después del productId)
-- [ ] Siempre existen los bloques obligatorios (Name, Summary, Description, Meta Title, Meta Description, Meta Keywords), y tienen contenido dentro
+- [ ] Siempre existen los bloques obligatorios (Name, Summary, Description, Meta Title, Meta Description, Meta Keyword), y tienen contenido dentro
 - [ ] No queda código html, emojis o símbolos no permitidos
 - [ ] Beneficios realistas (sin claims médicos)
 - [ ] Contrasta fuentes fidedignas

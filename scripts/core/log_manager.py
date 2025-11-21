@@ -100,11 +100,6 @@ class Logger:
         print(f"{Logger.WAVE} {message}")
     
     @staticmethod
-    def plain(message):
-        """Print plain message without emoji."""
-        print(message)
-    
-    @staticmethod
     def separator(width=60):
         """Print a separator line."""
         print("=" * width)

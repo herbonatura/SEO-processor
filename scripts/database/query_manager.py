@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 """
 Query manager for extracting products from OpenCart database.
@@ -8,13 +9,13 @@ import sys
 from pathlib import Path
 from dotenv import load_dotenv
 
-sys.path.append(str(Path(__file__).parent.parent))
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from db_manager import get_db_connection
-from file_manager import FileManager
-from markdown_manager import MarkdownManager
-from logger import log
-from utils import generate_filename, parse_comma_separated_ids
+from scripts.database.db_manager import get_db_connection
+from scripts.database.file_manager import FileManager
+from scripts.markdown.markdown_manager import MarkdownManager
+from scripts.core.log_manager import log
+from scripts.core.utils import generate_filename, parse_comma_separated_ids
 
 
 class QueryManager:
@@ -23,7 +24,7 @@ class QueryManager:
     def __init__(self):
         """Initialize QueryManager."""
         load_dotenv()
-        self.file_manager = FileManager(Path(__file__).parent.parent / "data" / "products")
+        self.file_manager = FileManager(Path(__file__).parent.parent.parent / "data" / "products")
     
     def _query_products(self, query, params=None):
         """
@@ -63,10 +64,16 @@ class QueryManager:
         """
         saved_count = 0
         for product in products:
-            markdown = MarkdownManager.create_product_markdown(product)
+            # Save original with raw HTML
+            markdown_original = MarkdownManager.create_product_markdown(product, convert_html=False)
             filename = generate_filename(product['product_id'], product['name'])
             
-            file_manager.save_file(filename, markdown, is_markdown=False, to_processed=False)
+            file_manager.save_file(filename, markdown_original, is_markdown=False, to_processed=False)
+            
+            # Save processed with converted Markdown
+            markdown_processed = MarkdownManager.create_product_markdown(product, convert_html=True)
+            file_manager.save_file(filename, markdown_processed, is_markdown=False, to_processed=True)
+            
             saved_count += 1
             log.item(filename)
         
@@ -106,9 +113,9 @@ class QueryManager:
             log.success(f"Encontrados {len(products)} producto(s)\n")
             saved_count = self._save_products_to_files(products, self.file_manager)
             
-            log.info("Copiando archivos de original/ a processed/...")
-            copied_count = self.file_manager.copy_original_to_processed()
-            log.item(f"{copied_count} archivos copiados")
+            # log.info("Copiando archivos de original/ a processed/...")
+            # copied_count = self.file_manager.copy_original_to_processed()
+            # log.item(f"{copied_count} archivos copiados")
             
             self.file_manager.save_info(additional_data={"limit": limit, "status": "success"})
             
@@ -160,9 +167,9 @@ class QueryManager:
             not_found_ids = set(product_ids) - {p['product_id'] for p in products}
             saved_count = self._save_products_to_files(products, self.file_manager)
             
-            log.info("Copiando archivos de original/ a processed/...")
-            copied_count = self.file_manager.copy_original_to_processed()
-            log.item(f"{copied_count} archivos copiados")
+            # log.info("Copiando archivos de original/ a processed/...")
+            # copied_count = self.file_manager.copy_original_to_processed()
+            # log.item(f"{copied_count} archivos copiados")
             
             info_data = {
                 "not_found_ids": sorted(list(not_found_ids)) if not_found_ids else [],
