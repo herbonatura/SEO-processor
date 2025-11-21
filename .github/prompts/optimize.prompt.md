@@ -4,13 +4,14 @@ model: Claude Haiku 4.5
 description: 'Optimización en Lote'
 ---
 
-Procesa todos los productos de la carpeta de forma automática, uno por uno, siguiendo exactamente las instrucciones dadas.
+Optimiza los productos que se te pasan en el contexto de forma automática, uno por uno, siguiendo exactamente las instrucciones dadas.
 
 Comportamiento en lote:
-- Procesa cada producto de forma secuencial hasta finalizar todos los archivos proporcionados.
+- Optimiza cada producto de forma secuencial hasta finalizar todos los archivos proporcionados.
 - No pidas confirmación ni esperes interacción humana en ningún momento.
 - No te detengas entre productos: tras optimizar uno, confirma brevemente y continúa con el siguiente automáticamente.
 - No alteres el orden de los productos ni el contenido fuera de las áreas indicadas.
+- No hagas procedimientos alternativos de sustitución recurriendo al terminal.
 
 Reglas estrictas:
 - No muestres por pantalla ningún contenido del producto ni del resultado.
