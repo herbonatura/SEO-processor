@@ -256,7 +256,6 @@ SEO-processor/
 | Campo | Descripción | Longitud |
 |-------|-------------|----------|
 | `product_id` | ID único producto | - |
-| `language_id` | ID idioma (2=español) | - |
 | `name` | Título del producto | 255 |
 | `summary` | Resumen breve | - |
 | `description` | Descripción (HTML) | - |

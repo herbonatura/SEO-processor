@@ -268,7 +268,7 @@ python main.py
 **Flujo interno**:
 1. Lee archivos `.md` de `processed/`
 2. Parsea cada archivo extrayendo campos
-3. Extrae `product_id` e `language_id` del comentario HTML
+3. Parsea cada sección (Name, Summary, Description, Meta*)
 4. Convierte Markdown → HTML (campo Description)
 5. Prepara consultas UPDATE parametrizadas
 6. En **dry_run**: muestra vista previa de cambios
