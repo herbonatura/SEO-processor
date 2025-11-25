@@ -232,7 +232,7 @@ class MarkdownManager:
         
         Args:
             product: Dictionary with product data from database
-                    Must have: product_id, language_id, name, summary, description,
+                    Must have: product_id, name, summary, description,
                               meta_title, meta_description, meta_keyword
             convert_html: If True, converts HTML description to Markdown.
                           If False, keeps raw HTML.
@@ -277,7 +277,7 @@ class MarkdownManager:
             MarkdownValidationError: If any validation fails
         
         Returns:
-            Dictionary with validation results (product_id, language_id, fields_status)
+            Dictionary with validation results (product_id, fields_status)
         """
         try:
             content = Path(file_path).read_text(encoding='utf-8')

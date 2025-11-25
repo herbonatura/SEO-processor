@@ -95,7 +95,6 @@ data/products/dump-2025-11-21-1320/
 2. **Copilot Chat** (Cmd+Shift+I): solicita optimización SEO
 3. **Edita manualmente** (supervisión crítica):
    - ✅ Edita: Name, Summary, Description, Meta Title, Meta Description, Meta Keywords
-   - ❌ NO edites: `<!-- language_id: X -->` (necesario para actualización)
    - ❌ Sin HTML: solo Markdown puro (`**negrita**`, `*énfasis*`, párrafos)
 4. **Guarda** (Cmd+S)
 
@@ -122,8 +121,6 @@ Description meta
 
 ## Meta Keywords
 palabras, clave, seo
-
-<!-- language_id: 2 -->
 ```
 
 ### 3️⃣ Actualización: Markdown → Base de Datos
@@ -259,7 +256,6 @@ SEO-processor/
 | Campo | Descripción | Longitud |
 |-------|-------------|----------|
 | `product_id` | ID único producto | - |
-| `language_id` | ID idioma (2=español) | - |
 | `name` | Título del producto | 255 |
 | `summary` | Resumen breve | - |
 | `description` | Descripción (HTML) | - |

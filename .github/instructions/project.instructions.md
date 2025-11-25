@@ -127,8 +127,6 @@ Descripción meta
 
 ## Meta Keyword
 palabras, clave, seo
-
-<!-- language_id: 1 -->
 ```
 
 #### **UpdateManager** (`scripts/update_manager.py`)
@@ -144,13 +142,12 @@ palabras, clave, seo
 
 **Flujo de actualización**:
 1. Lee archivos .md de `processed/`
-2. Extrae ID producto e ID idioma del comentario HTML
-3. Parsea cada sección (Name, Summary, Description, Meta*)
-4. Convierte Markdown → HTML (Description)
-5. Prepara UPDATE query parametrizado
-6. En dry_run: muestra vista previa
-7. En apply: ejecuta UPDATE y COMMIT en BD
-8. Reporta productos actualizados
+2. Parsea cada sección (Name, Summary, Description, Meta*)
+3. Convierte Markdown → HTML (Description)
+4. Prepara UPDATE query parametrizado con language_id = 2 (Español)
+5. En dry_run: muestra vista previa
+6. En apply: ejecuta UPDATE y COMMIT en BD
+7. Reporta productos actualizados
 
 **SQL generado**:
 ```sql
@@ -253,7 +250,6 @@ data/products/dump-2025-11-11-1545/
 - ✅ `## Meta Keyword` - Palabras clave (8-12 términos separados por comas)
 
 **⚠️ NO TOCAR**:
-- ❌ `<!-- language_id: X -->` (comentario al final - necesario para actualización)
 - ❌ Primera línea `# Product ID: 123`
 - ❌ Archivos en carpeta `original/` (solo para referencia)
 
@@ -272,7 +268,7 @@ python main.py
 **Flujo interno**:
 1. Lee archivos `.md` de `processed/`
 2. Parsea cada archivo extrayendo campos
-3. Extrae `product_id` e `language_id` del comentario HTML
+3. Parsea cada sección (Name, Summary, Description, Meta*)
 4. Convierte Markdown → HTML (campo Description)
 5. Prepara consultas UPDATE parametrizadas
 6. En **dry_run**: muestra vista previa de cambios
@@ -309,7 +305,6 @@ WHERE product_id = %s AND language_id = %s
 | Campo | Tipo | Descripción | Longitud |
 |-------|------|-------------|----------|
 | `product_id` | INT | ID único producto | - |
-| `language_id` | INT | ID idioma (1=es, 2=en) | - |
 | `name` | VARCHAR | Título del producto | 255 |
 | `summary` | TEXT | Resumen breve visible | - |
 | `description` | LONGTEXT | Descripción completa (HTML) | - |
@@ -521,8 +516,7 @@ Thumbs.db
 ### ❌ NUNCA HACER
 
 1. **No modificar** archivos en `original/` (solo referencia)
-2. **No editar** comentario `<!-- language_id: X -->` (necesario para update)
-3. **No renombrar** dumps o subdirectorios
+2. **No renombrar** dumps o subdirectorios
 4. **No mezclar** productos de diferentes dumps en actualización
 5. **No ejecutar** queries SQL directamente sin respaldo
 6. **No ignorar** advertencias del menú interactivo

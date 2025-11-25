@@ -31,10 +31,12 @@ class UpdateManager:
         Parse a single product Markdown file and extract product data.
         
         Includes comprehensive validation:
-        - Structure validation (Product ID, Language ID presence)
+        - Structure validation (Product ID presence)
         - HTML tag detection and reporting
         - Required fields presence and non-empty validation
         - Line-level error reporting
+        
+        Language ID is hardcoded to 2 (Spanish) for all updates.
         
         Args:
             file_path: Path to the product .md file
