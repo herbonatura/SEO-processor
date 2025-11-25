@@ -4,8 +4,8 @@ model: Claude Haiku 4.5
 description: 'Verificación exhaustiva con autocorrección estructural'
 ---
 
-Verifica exhaustivamente la estructura de todos los ficheros de la carpeta y corrige sobre la marcha cualquier elemento que no cumpla la estructura obligatoria.  
-Debes revisar cada fichero uno a uno, sin omitir ninguno, sin resumir y sin avanzar hasta finalizar completamente el fichero actual.
+Verifica exhaustivamente la estructura de todos los ficheros que te paso en el contexto y corrige sobre la marcha cualquier elemento que no cumpla la estructura obligatoria.  
+Debes revisar cada fichero uno a uno, sin omitir ninguno ni añadir ninguno más, sin resumir y sin avanzar hasta finalizar completamente el fichero actual.
 
 Comportamiento obligatorio:
 - Identifica toda la lista de ficheros del lote.

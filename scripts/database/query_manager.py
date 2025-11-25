@@ -92,7 +92,6 @@ class QueryManager:
             query = """
                 SELECT 
                     pd.product_id,
-                    pd.language_id,
                     pd.name,
                     pd.summary,
                     pd.description,
@@ -146,7 +145,6 @@ class QueryManager:
             query = f"""
                 SELECT 
                     pd.product_id,
-                    pd.language_id,
                     pd.name,
                     pd.summary,
                     pd.description,

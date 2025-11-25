@@ -48,7 +48,6 @@ class CheckManager:
         query = f"""
             SELECT 
                 product_id,
-                language_id,
                 name,
                 summary,
                 description,
@@ -93,7 +92,6 @@ class CheckManager:
         
         return {
             'product_id': product['product_id'],
-            'language_id': product['language_id'],
             'is_valid': len(empty_fields) == 0,
             'empty_fields': empty_fields,
             'missing_count': len(empty_fields)
@@ -209,7 +207,6 @@ class CheckManager:
             
             for result in invalid_products:
                 product_id = result['product_id']
-                language_id = result['language_id']
                 empty_fields = result['empty_fields']
                 missing_count = result['missing_count']
                 
@@ -217,7 +214,7 @@ class CheckManager:
                 correction_file = self.find_correction_file(product_id)
                 has_file = "✏️  " if correction_file else "   "
                 
-                print(f"❌ {has_file}Producto ID: {product_id} (Idioma: {language_id})")
+                print(f"❌ {has_file}Producto ID: {product_id}")
                 print(f"   Campos vacíos ({missing_count}/{len(self.REQUIRED_FIELDS)}):")
                 for field in empty_fields:
                     print(f"      • {field}")
