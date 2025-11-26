@@ -330,14 +330,29 @@ WHERE product_id = %s AND language_id = %s
 
 #### 3. **Description** - Descripción Completa (Campo Clave)
 - **Propósito**: Información detallada, beneficios, modo de uso
-- **Estructura recomendada**:
-  1. Beneficio principal (gancho emocional)
-  2. Características y composición
-  3. Beneficios terapéuticos/funcionales
-  4. Modo de uso/aplicación
-  5. Certificaciones y calidad
-  6. CTA sutil
 - **Formato**: Se guarda como HTML en BD, se edita como Markdown
+
+**ESTRUCTURA OBLIGATORIA DE SUBSECCIONES (### H3):**
+
+1. **### Descripción Detallada** - Qué es el producto, cómo se usa y qué lo diferencia. Tono informativo, cercano y natural.
+
+2. **### Propiedades y Beneficios** - Describe los beneficios de forma legible. Puedes usar listas con guiones (-) si es necesario, aunque se prefiere expresarlo en frases completas, separadas por comas o puntos y coma, manteniendo lenguaje natural y fluido.
+
+3. **### Ingredientes y Composición** - Incluye solo ingredientes confirmados e INCI si está disponible en el texto a procesar. No inventar ni abreviar en exceso.
+
+4. **### Cómo Usarlo Correctamente** - Modo de uso, frecuencia y consejos prácticos. Lenguaje directo y fácil de entender.
+
+5. **### Preguntas Frecuentes (FAQ)** - Contiene 3-4 preguntas con sus respuestas (#### H4):
+   - **#### ¿Para qué sirve?** - Redacción clara, tono cercano
+   - **#### ¿Qué lo diferencia?** - Explicación comprensible sin tecnicismos innecesarios
+   - **#### ¿Quién puede usarlo?** - Describe de forma amable los perfiles adecuados
+   - *(Opcional: preguntas adicionales si son relevantes para el producto)*
+
+6. **### Datos del Fabricante - [MARCA]** - Breve historia, certificaciones y filosofía, con tono humano y profesional (E-E-A-T).
+
+7. *(Opcional) **### Recomendado Para…** - Perfiles de usuario o situaciones ideales, sin exageraciones.*
+
+8. *(Opcional) **### Ventajas Frente a Otros Productos Similares** - Diferenciadores reales (pureza, origen, formato, sostenibilidad) expresados con frases completas.*
 
 #### 4. **Meta Title** - Título para SERP
 - **Longitud**: 50-60 caracteres máximo

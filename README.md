@@ -278,6 +278,91 @@ SEO-processor/
 
 **Meta Keywords**: 8-12 términos separados por comas
 
+#### Estructura Interna de Description (Obligatoria)
+
+El campo `Description` debe contener subsecciones H3 (`###`) que cubran estos **6 conceptos obligatorios** en este orden:
+
+1. **Descripción Detallada** — Qué es el producto, cómo se usa, qué lo diferencia
+2. **Propiedades y Beneficios** — Beneficios en lenguaje natural (párrafos o listas)
+3. **Ingredientes y Composición** — Ingredientes confirmados + INCI si disponible
+4. **Cómo Usarlo Correctamente** — Modo de uso, frecuencia, consejos prácticos
+5. **Preguntas Frecuentes (FAQ)** — Contiene 3-4 preguntas H4 (`####`):
+   - `#### ¿Para qué sirve?` — Función principal
+   - `#### ¿Qué lo diferencia?` — Diferenciadores clave
+   - `#### ¿Quién puede usarlo?` — Perfiles de usuario
+   - *(Opcional: preguntas adicionales relevantes)*
+6. **Datos del Fabricante - [MARCA]** — Historia, certificaciones, filosofía
+
+**Opcionales** (2-3 subsecciones):
+- **Recomendado Para…** — Perfiles o situaciones ideales
+- **Ventajas Frente a Otros Productos Similares** — Diferenciadores
+
+> **⚠️ NOTA DE NOMENCLATURA:** Los nombres de los headers pueden ser **customizados** si es necesario para SEO (ej: "Solución rápida para..." en lugar de "Descripción Detallada"), SIEMPRE QUE el contenido cubra las 6 áreas obligatorias en orden. Sin embargo, se **recomienda** usar los nombres estándares para mantener consistencia y facilitar validación automatizada.
+
+**Ejemplo con nombres estándares (recomendado):**
+```markdown
+## Description
+
+### Descripción Detallada
+Este mezcla sinérgica de aceites esenciales...
+
+### Propiedades y Beneficios
+- Favorece la relajación
+- Aroma natural y duradero
+
+### Ingredientes y Composición
+Eucalipto (Eucalyptus globulus), Ravintsara...
+
+### Cómo Usarlo Correctamente
+Difunde 5-10 gotas en difusor ultrasónico...
+
+### Preguntas Frecuentes (FAQ)
+
+#### ¿Para qué sirve?
+Purifica el aire mediante aromaterapia...
+
+#### ¿Qué lo diferencia?
+Calidad premium de aceites 100% puros...
+
+#### ¿Quién puede usarlo?
+Toda la familia, incluyendo...
+
+### Datos del Fabricante - PRANAROM
+Empresa belga con 30+ años...
+```
+
+**Ejemplo con nombres customizados (aceptado si cubre las 6 áreas):**
+```markdown
+## Description
+
+### Solución rápida para el bienestar respiratorio
+Este mezcla sinérgica de aceites esenciales...
+
+### Plantas beneficiosas y su función
+- Favorece la relajación
+- Aroma natural y duradero
+
+### Composición y aceites esenciales
+Eucalipto (Eucalyptus globulus), Ravintsara...
+
+### Modo de uso correcto
+Difunde 5-10 gotas en difusor ultrasónico...
+
+### Preguntas Frecuentes (FAQ)
+
+#### ¿Para qué sirve?
+Purifica el aire mediante aromaterapia...
+
+#### ¿Qué lo diferencia?
+Calidad premium de aceites 100% puros...
+
+#### ¿Quién puede usarlo?
+Toda la familia, incluyendo...
+
+### Fabricante: PRANAROM
+Empresa belga con 30+ años...
+```
+
 ---
 
 ## �� Stack Tecnológico
